@@ -415,6 +415,15 @@ Incidencias con evidencia de antes y después (`lib/incidencias.mjs`). Nada se c
 | `activo` | `true` | Con `false`, ni el contrato ni los mensajes llevan el resumen del índice. |
 | `maxLineas` | `60` | Líneas máximas del resumen que va en un contrato o mensaje. |
 
+## `zoom`
+
+Zoom por niveles (`lib/zoom.mjs`). Ver [31-zoom.md](31-zoom.md).
+
+| Clave | Por defecto | Qué es |
+|---|---|---|
+| `maxPorCuadrante` | `12` | Una carpeta con más archivos de código que esto se subdivide en cuadrantes (sus subcarpetas); con menos, muestra sus archivos. |
+| `pregunta` | `true` | Al iniciar la sesión, una línea le dice al agente que se ubique con `zoom.mjs --que` y lea solo los rangos. Medido: −41 % de USD con 6 de 6 arreglos. `false` = sin la línea. |
+
 ## `hotel`
 
 Especialistas de solo lectura que el director consulta antes de delegar (`lib/hotel.mjs`). Ver [19-menos-exploracion.md](19-menos-exploracion.md).

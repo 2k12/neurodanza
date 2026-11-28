@@ -511,6 +511,15 @@ function informeFondoInicio(cfg) {
   }
 }
 
+/**
+ * Una línea al iniciar (se paga en cada vuelta, por eso corta): cómo ubicarse con una sola pregunta y leer solo
+ * rangos. Medido en docs/31: −38 % y −55 % de USD con 12 de 12 arreglos. `zoom.pregunta: false` la quita.
+ */
+export function avisoZoom(cfg) {
+  if (cfg.zoom?.pregunta === false) return "";
+  return `neurodanza · para ubicarte en el código, antes de Grep o Read amplios: \`node "${enLib("zoom.mjs")}" --que "<palabras del pedido>"\`. En una llamada da las funciones probables con su rango de líneas y a qué llaman. Lee solo esos rangos (Read con offset y limit, varios a la vez): alcanza para editar.`;
+}
+
 function inicio(cfg, event) {
   // Deja el proyecto listo (.gitignore, aviso de permisos) y carga los errores conocidos.
   const auto = autoconfigurar(cfg, event?.cwd ?? process.cwd());
@@ -530,7 +539,7 @@ function inicio(cfg, event) {
   } catch {
     /* el turno de noche es una ayuda */
   }
-  const contexto = [auto.contexto, informeFondoInicio(cfg), errores, leccionesPrincipal(cfg), ajuste, noche].filter(Boolean).join("\n\n");
+  const contexto = [auto.contexto, avisoZoom(cfg), informeFondoInicio(cfg), errores, leccionesPrincipal(cfg), ajuste, noche].filter(Boolean).join("\n\n");
   const out = {};
   if (auto.mensaje) out.systemMessage = auto.mensaje;
   if (contexto) out.hookSpecificOutput = { hookEventName: "SessionStart", additionalContext: contexto };

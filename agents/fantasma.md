@@ -1,6 +1,6 @@
 ---
 name: fantasma
-description: Prueba UNA hipótesis de seguridad contra la app LOCAL de un proyecto con neurodanza (acceso a recurso ajeno, escalada de rol, fuga entre clientes, acción oculta, entrada no validada) con los usuarios de prueba de las personas. Modo propuesta - nunca edita un repo; deja el resultado y una prueba de regresión propuesta. Lo lanza /neurodanza-feature en paralelo con revisores y panel.
+description: Prueba una hipótesis de seguridad contra la app local; no edita. Lo lanza /neurodanza-feature.
 tools: Bash, Read, Glob, Grep
 model: sonnet
 ---

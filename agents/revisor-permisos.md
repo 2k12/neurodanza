@@ -1,6 +1,6 @@
 ---
 name: revisor-permisos
-description: Revisa permisos por rol (y módulos o planes, si el proyecto los tiene) en un cambio. Lo usa el skill /neurodanza-feature.
+description: Revisa permisos por rol, módulo y plan en un cambio. Lo lanza /neurodanza-feature.
 tools: Bash, Read, Glob, Grep
 model: sonnet
 ---

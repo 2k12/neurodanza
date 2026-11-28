@@ -258,15 +258,20 @@ Guías: [15](15-velocidad.md) y [16](16-no-perder-trabajo.md).
 | `pilas.mjs limpiar` | Borra las pilas. |
 | `pilas.mjs guardar` | Interno: lo usa el hook. |
 
-### Índice y especialistas: `lib/indice.mjs` y `lib/hotel.mjs`
+### Índice, zoom y especialistas: `lib/indice.mjs`, `lib/zoom.mjs` y `lib/hotel.mjs`
 
-Guía: [19](19-menos-exploracion.md).
+Guías: [19](19-menos-exploracion.md) y [31](31-zoom.md).
 
 | Comando | Qué hace |
 |---|---|
 | `indice.mjs generar [--repo <r>]` | Genera o reutiliza el índice. |
 | `indice.mjs resumen --repo <r> [--foco …] [--max 60]` | Texto corto para un mensaje. |
 | `indice.mjs buscar --que <texto> [--repo <r>]` | Rutas, exportaciones o pantallas que coinciden. |
+| `zoom.mjs` | Nivel 0: cada repo y sus cuadrantes. Ver [31](31-zoom.md). |
+| `zoom.mjs <repo>[:<carpeta>]` | Nivel 1: un cuadrante, con sus subcuadrantes o sus archivos. |
+| `zoom.mjs <repo>:<archivo>` | Nivel 2: cada exportación con su línea, quién lo usa, sus pruebas y ⚑ las líneas de permisos o empresa. |
+| `zoom.mjs <repo>:<archivo>#<nombre>` | Nivel 3: el código real de esa función. |
+| `zoom.mjs --que "<palabras del pedido>"` | En una llamada: las funciones más probables, con su rango para leer solo eso, a qué llaman y quién las llama. |
 | `hotel.mjs elegir --tarea <id>` | Qué especialistas aplican. |
 | `hotel.mjs preguntas --tarea <id>` | Preguntas pendientes y las que ya están en caché. |
 | `hotel.mjs guardar --respuesta <json>` | Guarda una respuesta. |
@@ -329,6 +334,8 @@ Guía: [08](08-evals.md).
 | `evals/portero.mjs` | Mide si el portero detecta los cambios con error (meta: 98 %) y cuánto omite de los limpios. Ver [28](28-portero.md). | Sí |
 | `evals/critico.mjs` | Mide si el crítico objeta 20 pedidos malos y deja pasar 20 buenos. Ver [30](30-critico-y-turno-de-noche.md). | Sí |
 | `evals/revision.mjs` | Compara el revisor del Stop con solo el diff y con lectura del proyecto, en errores que solo se ven fuera del diff. Ver [29](29-revision-en-stop.md). | Sí |
+| `evals/contexto.mjs` | Cuántos tokens agrega el plugin en cada vuelta. Ver [27](27-costo.md#contexto-fijo-por-vuelta). | Sí |
+| `evals/zoom.mjs` | Compara la exploración y el costo con y sin el zoom por niveles en 3 tareas. Ver [31](31-zoom.md). | Sí |
 | `evals/sesgo.mjs` | Compara revisores con un encargo neutro y uno sesgado. | Sí |
 | `bench/bench.mjs` | Banco de pruebas. Ver [bench](../bench/README.md). | No |
 | `panel/avatares.mjs` | Dibuja los avatares de respaldo. | No |
