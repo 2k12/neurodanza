@@ -10,6 +10,11 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - **El plugin lo usa solo** (`zoom.pregunta`, prendido): al iniciar la sesión, una línea dice cómo preguntar y leer rangos, y `/neurodanza-feature` se ubica con la pregunta. Con el plugin instalado y sin pedírselo al agente: lo usó en 6 de 6 tareas, 6 de 6 arreglos, 1,086 → 0,640 USD (−41 %). 
 - **Zoom para el implementador** (`zoom.mjs --que … --tarea <id> --proyecto <raíz>`, `zoom.implementador`, apagado): responde con las rutas y el contenido del worktree de la tarea, nunca del repo real, y la caché es por carpeta. Con la opción prendida, el contrato de `director.mjs preparar` trae la pregunta armada. Medido con el implementador en su worktree: 5 de 5 en los dos casos, 0,962 → 0,868 USD (−10 %), pero 2 de 5 tareas salieron más caras. Por eso viene apagado.
 - `evals/contexto.mjs`: cuántos tokens agrega el plugin en cada vuelta (con y sin él, primer turno de una tarea mínima).
+- **Login con cookie de sesión** (`lib/sesion.mjs`): la CLI de la app (`app.mjs api/login --como`), los fantasmas y la creación de usuarios del panel entran también con apps que no devuelven token y ponen una cookie de sesión. La cookie se reenvía como `Cookie`, sin seguir la redirección del login, y nunca sale del sitio que la dio. Opciones del login: `sesion` (`auto`, `token`, `cookie`), `formato` (`json`, `form`) y `token` con puntos (`data.token`). Ver docs/21.
+
+### Corregido
+- **Un repo sin commits bloqueaba cada turno.** Sin commits, todo archivo aparece como nuevo, así que el `Stop` tomaba todas las pantallas como cambiadas y exigía el panel en cada turno. Ahora ese repo no tiene base y el panel, la versión y las evals no se le exigen hasta el primer commit. Lint, tipos y pruebas sí corren, y se avisa una vez.
+- **El error del login no decía qué faltaba.** Ahora dice el estado HTTP y si faltó el token o la cookie.
 
 ### Cambiado
 - **Descripciones de los agentes en una línea:** el plugin agregaba 2.165 tokens a cada vuelta del agente principal; ahora agrega 1.368 (−37 %). Los agentes los lanza el skill por nombre, y el detalle sigue en su cuerpo. Ver docs/27.

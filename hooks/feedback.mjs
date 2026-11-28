@@ -21,7 +21,7 @@ import { enWorktree, leerTareas } from "../lib/director.mjs";
 import { cerrarRondaActiva } from "../panel/panel.mjs";
 import { archivoDe, load as loadErrores, registrarEnProyecto, top } from "../lib/errores.mjs";
 import { riesgoEnRama } from "../lib/riesgo.mjs";
-import { changesInBranch } from "../lib/cambios.mjs";
+import { changesInBranch, reposSinCommits } from "../lib/cambios.mjs";
 import { revisoresPara } from "../lib/ciclo.mjs";
 import { aplicar, diffEnRama, porteroPara, recogerAuditorias } from "../lib/portero.mjs";
 import { revisionEnStop } from "../lib/revision.mjs";
@@ -380,7 +380,10 @@ async function stop(cfg, event) {
   const umbral = cfg.panel.umbral;
   const capasFundidas = fundidas(cfg);
   for (const f of capasFundidas) notas.push(`no se pudo verificar: ${f.capa} (${f.motivo}). No se reintenta en este ciclo.`);
-  const done = doneProblems(cfg, changes, {
+  // Un repo sin commits muestra todo como nuevo: sin base no se le exigen panel, versión ni evals (se avisa una vez).
+  const sinCommits = reposSinCommits(cfg);
+  const cambiosFin = Object.fromEntries(Object.entries(changes).filter(([repo]) => !sinCommits.includes(repo)));
+  const done = doneProblems(cfg, cambiosFin, {
     version,
     baseVersion,
     bitacoraExists: (name) => existsSync(join(cfg.abs(cfg.retroalimentacion.bitacora.ruta), name)),
@@ -392,6 +395,7 @@ async function stop(cfg, event) {
     registroPruebas: leerRegistroPruebas(cfg),
   });
   hard.push(...done.hard);
+  if (sinCommits.length) done.soft.push(`${sinCommits.join(", ")}: sin commits todavía, así que todo aparece como nuevo y no hay con qué comparar. El panel, la versión y las evals no se exigen ahí hasta el primer commit (lint, tipos y pruebas sí corren).`);
   // Portero (ciclo.portero.activo): lo que encontraron sus auditorías se corrige; si el cambio pasa todo, decide si
   // el revisor de un cambio medio hace falta. Revisión en el Stop (ciclo.revisionEnStop.activo): después corre los
   // revisores que quedaron y los espera mientras haya tiempo. Si no hay tiempo de sobra, no decide ni revisa.
