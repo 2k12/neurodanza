@@ -33,6 +33,27 @@ node lib/app.mjs podar | borrar --nombre <n>
 
 - **Funciona en cualquier proyecto** porque sale de la configuración: `app.urls`, `panel.usuarios` (cómo se entra: `--como admin` usa `panel.usuarios.login` tal cual; `--como <persona o ROL>`, el correo y la clave de esa persona del elenco), `fantasmas.login` si existe, y `repos[]` (`lint`, `tipos`, `relacionadas`).
 - **Sesión en caché** (`.neurodanza/app/sesiones.json`, local) por `cli.sesionMin` minutos (10). Si la app la rechaza antes (401), entra de nuevo una sola vez.
+- **Token o cookie** (`lib/sesion.mjs`): si el login responde un token (`login.token`, por defecto `accessToken`; admite `data.token`), se manda como `Authorization: Bearer`. Si no, se usa la cookie de sesión que pone el login (`Set-Cookie`) y se manda como `Cookie`, también para los fantasmas y para crear los usuarios del panel. El login no sigue su redirección, para no perder la cookie. La sesión nunca se manda a otro sitio.
+
+### Si la app entra con cookie de sesión
+
+La mayoría de las apps con sesión de servidor (cookie `httpOnly`) no devuelven token: no hace falta cambiar la app. Basta con decir dónde está el login por API:
+
+```json
+"panel": {
+  "usuarios": {
+    "login": { "url": "/api/auth/login", "cuerpo": { "email": "admin@tuapp.com", "password": "${CLAVE_ADMIN}" }, "sesion": "cookie" },
+    "email": "persona.{id}@tuapp.com",
+    "clave": "${CLAVE_PERSONAS}"
+  }
+}
+```
+
+- `sesion`: `"auto"` (por defecto: token si viene, si no la cookie), `"token"` o `"cookie"`.
+- `formato`: `"json"` (por defecto) o `"form"` (`application/x-www-form-urlencoded`), para un login de formulario clásico.
+- El cuerpo usa los nombres de campo de tu API. Para las personas, los campos que parecen correo o clave se reemplazan por los de cada persona.
+- Si el login falla, el error dice qué faltó: «HTTP 200, sin token en «accessToken» ni cookie de sesión (Set-Cookie)».
+- No cubre las apps que piden un token CSRF en cada petición que cambia datos: las de solo lectura funcionan.
 - **Solo hosts de la app**: localhost y los de `app.urls`, como los fantasmas.
 - **Salida compacta**: `HTTP <status>`, una línea por elemento si es una lista, recortada a `--max` (2000) caracteres.
 - `verificar` corre los tres comandos a la vez con el tope de `barreras.timeoutComandos.maxSeg` (mata el árbol si se pasa) y solo muestra las últimas 30 líneas de lo que falla.

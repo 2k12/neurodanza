@@ -365,7 +365,7 @@ Ataques acotados contra la app local, en modo propuesta. Ver [17-seguridad.md](1
 | `hosts` | `["localhost", "127.0.0.1"]` | Únicos hosts a los que un fantasma puede pedir algo. Los de `app.urls` se agregan solos. |
 | `max` | `3` | Hipótesis (y fantasmas) por ciclo. |
 | `maxPasos` · `maxSegundos` | `15` · `180` | Presupuesto de cada fantasma. |
-| `login` | — | Opcional: cómo entra una persona por API (`{ "url", "cuerpo": { …"{email}"…"{clave}" }, "token" }`). Si no está, se usa el de `panel.usuarios.login` con las credenciales de la persona. |
+| `login` | — | Opcional: cómo entra una persona por API (`{ "url", "cuerpo": { …"{email}"…"{clave}" }, "token", "sesion", "formato" }`). Si no está, se usa el de `panel.usuarios.login` con las credenciales de la persona. `sesion`: `"auto"` (token si viene, si no la cookie de sesión), `"token"` o `"cookie"`. `formato`: `"json"` o `"form"`. Ver [21](21-cli-de-la-app.md#si-la-app-entra-con-cookie-de-sesión). |
 
 ## `cli`
 

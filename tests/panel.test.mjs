@@ -128,3 +128,42 @@ test("ronda activa: el fin del turno (Stop) no la cierra; el fin de la sesión (
   run("fin");
   assert.ok(!rondaAbierta(dir), "al terminar la sesión se cierra");
 });
+
+test("Stop: un repo sin commits no exige el panel por «todas las pantallas»; desde el primer commit, sí", async () => {
+  const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const { execFileSync } = await import("node:child_process");
+  const { fileURLToPath } = await import("node:url");
+  const root = mkdtempSync(join(tmpdir(), "nd-sincommit-"));
+  try {
+    const web = join(root, "web");
+    mkdirSync(join(web, "src", "pages"), { recursive: true });
+    writeFileSync(join(web, "package.json"), '{ "name": "web", "version": "1.0.0" }\n');
+    writeFileSync(join(web, "src", "pages", "inicio.tsx"), "export default function Inicio() { return null; }\n");
+    const g = (...a) => execFileSync("git", a, { cwd: web, stdio: "ignore" });
+    g("init", "-q", "-b", "main");
+    g("config", "user.email", "t@t");
+    g("config", "user.name", "t");
+    writeFileSync(join(root, "neurodanza.config.json"), JSON.stringify({ repos: [{ nombre: "web", ruta: "web", codigo: ["src/**"] }], autoconfigurar: false, autoajuste: { activo: false }, retroalimentacion: { version: { repo: "web", archivo: "package.json" }, pantallas: ["web:src/pages/**"] }, ciclo: { riesgo: { activo: false } } }));
+    const hook = fileURLToPath(new URL("../hooks/feedback.mjs", import.meta.url));
+    const run = () => {
+      try {
+        return { code: 0, out: execFileSync(process.execPath, [hook, "stop"], { cwd: root, input: JSON.stringify({ cwd: root, session_id: `sincommit-${process.pid}-${Date.now()}` }), encoding: "utf8", stdio: ["pipe", "pipe", "pipe"] }) };
+      } catch (e) {
+        return { code: e.status, out: `${e.stdout ?? ""}${e.stderr ?? ""}` };
+      }
+    };
+    const r1 = run();
+    assert.doesNotMatch(r1.out, /panel de personas: cambiaste pantallas/, "sin commits no bloquea por el panel");
+    assert.match(r1.out, /web: sin commits todavía/);
+    g("add", ".");
+    g("commit", "-qm", "inicio");
+    g("checkout", "-q", "-b", "cambio");
+    writeFileSync(join(web, "src", "pages", "inicio.tsx"), "export default function Inicio() { return 1; }\n");
+    writeFileSync(join(web, "package.json"), '{ "name": "web", "version": "1.1.0" }\n');
+    assert.match(run().out, /panel de personas: cambiaste pantallas/, "con base, el panel se exige como siempre");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
