@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, statSync, utimesSync, writeFileSync } f
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { loadConfig } from "../lib/config.mjs";
 import { actualizar, analizar, AVISO, codigoDe, hijos, nivel0, resolver, ver } from "../lib/zoom.mjs";
 
@@ -155,4 +156,46 @@ test("zoom: la línea del inicio dice cómo preguntar y leer rangos, con la ruta
   assert.match(t, /Read con offset y limit/);
   assert.ok(t.length < 400, "es una línea: se paga en cada vuelta");
   assert.equal(avisoZoom({ zoom: { pregunta: false } }), "");
+});
+
+test("zoom --tarea: el implementador recibe rutas y contenido de su worktree, nunca del repo real", async () => {
+  const { execFileSync } = await import("node:child_process");
+  const { preparar, descartar, seccionZoom } = await import("../lib/director.mjs");
+  const { preguntar, reposDeTarea } = await import("../lib/zoom.mjs");
+  const root = mkdtempSync(join(tmpdir(), "nd-zoom-wt-"));
+  try {
+    const app = join(root, "app");
+    mkdirSync(join(app, "src"), { recursive: true });
+    const g = (...a) => execFileSync("git", a, { cwd: app, stdio: "pipe" });
+    g("init", "-q");
+    g("config", "user.email", "t@t");
+    g("config", "user.name", "t");
+    writeFileSync(join(app, "src", "descuento.mjs"), "export function aplicarDescuento(t, d) {\n  return t - d;\n}\n");
+    g("add", ".");
+    g("commit", "-qm", "init");
+    writeFileSync(join(root, "neurodanza.config.json"), JSON.stringify({ repos: [{ nombre: "app", ruta: "app", codigo: ["src/**"] }], director: { worktrees: "wt/{proyecto}" }, autoajuste: { activo: false }, autoconfigurar: false }));
+    const c = loadConfig(root);
+    const t = preparar(c, { tarea: "t1", repos: ["app"], archivos: { app: ["src/**"] } });
+    const wt = t.repos[0].ruta.replace(/\\/g, "/");
+    // En el worktree la función se movió de línea: el rango tiene que ser el del worktree.
+    writeFileSync(join(t.repos[0].ruta, "src", "descuento.mjs"), "// nuevo\n\nexport function aplicarDescuento(t, d) {\n  return t - d;\n}\n");
+    const repos = await reposDeTarea(c, "t1");
+    assert.deepEqual(repos.map((r) => r.nombre), ["app"]);
+    const r = preguntar(c, "aplicar descuento", { repos });
+    assert.ok(r.includes(`Read ${wt}/src/descuento.mjs con offset 3 y limit 3`), r);
+    assert.ok(!r.includes(`${app.replace(/\\/g, "/")}/src`), "ninguna ruta del repo real");
+    // Y el repo real sigue con su propia caché y su propio rango.
+    assert.match(preguntar(c, "aplicar descuento"), /app\/src\/descuento\.mjs con offset 1 y limit 3/);
+    assert.equal(await reposDeTarea(c, "nada"), null);
+    // El contrato trae la pregunta con --tarea y --proyecto (el worktree está fuera del proyecto).
+    assert.equal(seccionZoom(c, t), "", "apagada por defecto (zoom.implementador)");
+    assert.match(seccionZoom({ ...c, zoom: { implementador: true } }, t), /zoom\.mjs" --que "<palabras de tu tarea>" --tarea t1 --proyecto ".+"/);
+    assert.equal(seccionZoom({ ...c, zoom: { implementador: true, pregunta: false } }, t), "");
+    // Desde el worktree, por la línea de comandos.
+    const cli = execFileSync(process.execPath, [fileURLToPath(new URL("../lib/zoom.mjs", import.meta.url)), "--que", "aplicar descuento", "--tarea", "t1", "--proyecto", root], { cwd: t.repos[0].ruta, encoding: "utf8" });
+    assert.ok(cli.includes(`${wt}/src/descuento.mjs con offset 3`), cli);
+    descartar(c, "t1");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
