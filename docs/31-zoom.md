@@ -1,8 +1,8 @@
 # 31. Zoom por niveles: el proyecto en cuadrantes, hasta el código real
 
-**Prototipo.** Es un comando que el agente puede usar, pero no está conectado al skill ni a los hooks.
-- **Bajar nivel por nivel no bajó la exploración.**
+- **Bajar nivel por nivel no bajó la exploración.** Queda como comando suelto.
 - **Una pregunta en una sola llamada (`--que`), leyendo solo los rangos, bajó el costo un 38 % y un 55 %** en archivos de unas 330 líneas, con 12 de 12 arreglos correctos. Ver [Pregunta en una llamada](#pregunta-en-una-llamada-y-lectura-por-rangos).
+- **Dentro del plugin**, una línea al iniciar la sesión basta: el agente la usó solo en 6 de 6 tareas, con −41 % de USD. Ver [Dentro del plugin](#dentro-del-plugin).
 
 La idea: el proyecto como una matriz de cuadrantes que se subdividen cuando son grandes. El agente mira primero un mapa chico y baja solo donde le hace falta, en vez de abrir archivos a ciegas.
 
@@ -110,9 +110,30 @@ Bajar por niveles cuesta una vuelta por nivel, y cada vuelta vuelve a enviar tod
 - **Las tareas nuevas descartan que la mejora venga del ajuste:** ahí fue mayor.
 - El agente hizo **una sola** pregunta por tarea y después leyó rangos.
 
+### Dentro del plugin
+
+Desde ahora el plugin lo conecta así:
+- **Al iniciar la sesión**, una línea dice cómo preguntar y leer solo rangos, con la ruta real del plugin. Llega también en los cambios chicos que no pasan por el skill. `zoom.pregunta: false` la quita.
+- **En `/neurodanza-feature`**, el paso para ubicarse es una sola pregunta. El índice queda de respaldo.
+- **Al implementador no se le conecta todavía.** Trabaja en su worktree y el zoom responde con las rutas del repo real, así que podría leer el archivo equivocado.
+
+`node evals/zoom.mjs --escala 15 --tareas iva,empresa,redondeo,vencimiento,espacios,limite --modos plugin0,plugin`: el plugin instalado (`--plugin-dir`), **sin decirle al agente que use el zoom**. Una vez con la línea apagada y otra con la línea prendida. 1 corrida por tarea.
+
+| 6 tareas | Plugin sin la línea | Plugin con la línea |
+|---|---|---|
+| Arreglos que pasan la prueba | 6 de 6 | 6 de 6 |
+| Tareas en que el agente usó el zoom | 0 | **6 de 6**, una pregunta cada vez |
+| USD | 1,086 | **0,640 (−41 %)** |
+| Vueltas | 74 | 51 (−31 %) |
+| Tokens de entrada | 1.484.461 | 1.091.878 (−26 %) |
+| Lecturas de archivos enteros | 25 | 2 |
+| Segundos | 150 | 118 |
+
+La línea agrega unos 100 tokens a cada vuelta, y aun así el total baja. En `empresa` casi no hubo diferencia (0,179 y 0,171 USD); en las otras 5, el costo bajó entre un 40 y un 60 %.
+
 **Límites:**
 - Es un proyecto generado, con nombres claros. En un proyecto con nombres que no dicen lo que hacen, la pregunta puede no encontrar la función, y entonces el agente vuelve a `Grep`.
-- Sin plugin y con la instrucción de usarlo en el prompt del sistema. Falta medirlo dentro del ciclo de neurodanza y en un proyecto real.
+- Falta medirlo dentro del ciclo completo (`/neurodanza-feature` con revisores) y en un proyecto real.
 - En el banco chico (archivos de 30 a 45 líneas) no se midió la pregunta; ahí leer entero cuesta poco.
 - 2 corridas por tarea.
 
@@ -126,5 +147,6 @@ En el banco de archivos grandes, una pregunta tarda de 0,2 a 0,3 s.
 
 ## Lo que falta para decidir
 
-- Conectar la pregunta al skill y a la sección de `AGENTS.md` (el agente principal y el implementador), y medirlo dentro del ciclo.
+- Que el zoom responda con las rutas del worktree, para conectarlo al implementador.
+- Medirlo dentro del ciclo completo.
 - Medirlo en un repo grande (miles de archivos) y en uno real tuyo, con más repeticiones.

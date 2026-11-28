@@ -422,6 +422,7 @@ Zoom por niveles (`lib/zoom.mjs`). Ver [31-zoom.md](31-zoom.md).
 | Clave | Por defecto | Qué es |
 |---|---|---|
 | `maxPorCuadrante` | `12` | Una carpeta con más archivos de código que esto se subdivide en cuadrantes (sus subcarpetas); con menos, muestra sus archivos. |
+| `pregunta` | `true` | Al iniciar la sesión, una línea le dice al agente que se ubique con `zoom.mjs --que` y lea solo los rangos. Medido: −41 % de USD con 6 de 6 arreglos. `false` = sin la línea. |
 
 ## `hotel`
 

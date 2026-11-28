@@ -147,3 +147,12 @@ test("zoom --que: una llamada da la función, su rango para leer solo eso y a qu
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test("zoom: la línea del inicio dice cómo preguntar y leer rangos, con la ruta real; zoom.pregunta false la quita", async () => {
+  const { avisoZoom } = await import("../hooks/feedback.mjs");
+  const t = avisoZoom({ zoom: { pregunta: true } });
+  assert.match(t, /node ".*\/lib\/zoom\.mjs" --que "<palabras del pedido>"/);
+  assert.match(t, /Read con offset y limit/);
+  assert.ok(t.length < 400, "es una línea: se paga en cada vuelta");
+  assert.equal(avisoZoom({ zoom: { pregunta: false } }), "");
+});

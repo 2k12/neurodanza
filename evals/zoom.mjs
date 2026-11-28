@@ -5,9 +5,9 @@
 // Las tareas describen el síntoma, no el archivo: el error vive en una utilidad común que usa el módulo nombrado.
 // Gasta tokens. Ver docs/31-zoom.md.
 //
-// Uso: node zoom.mjs [--modelo sonnet] [--tareas iva,empresa,redondeo] [--modos sin,con,pregunta] [--escala 0] [--veces 1] [--tope 1.5] [--conservar]
+// Uso: node zoom.mjs [--modelo sonnet] [--tareas iva,empresa,redondeo] [--modos sin,con,pregunta,plugin,plugin0] [--escala 0] [--veces 1] [--tope 1.5] [--conservar]
 import { execFileSync, spawn, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -113,7 +113,12 @@ function correr(root, tarea, modo, { plugin, modelo, tope }) {
   const sistema = join(root, "..", `${root.split(/[\\/]/).pop()}.txt`);
   const p = plugin.replace(/\\/g, "/");
   writeFileSync(sistema, modo === "con" ? ZOOM(p) : modo === "pregunta" ? PREGUNTA(p) : "Proyecto con dos repos: api y web.");
-  const args = ["-p", "--setting-sources", "", "--strict-mcp-config", "--permission-mode", "bypassPermissions", "--model", modelo, "--max-budget-usd", String(tope), "--no-session-persistence", "--output-format", "stream-json", "--verbose", "--append-system-prompt-file", sistema];
+  const args = ["-p", "--setting-sources", "", "--strict-mcp-config", "--permission-mode", "bypassPermissions", "--model", modelo, "--max-budget-usd", String(tope), "--no-session-persistence", "--output-format", "stream-json", "--verbose", "--append-system-prompt-file", sistema, ...(modo.startsWith("plugin") ? ["--plugin-dir", plugin] : [])];
+  // plugin: el plugin tal cual (la línea del zoom llega al iniciar); plugin0: el plugin con zoom.pregunta false.
+  if (modo === "plugin0") {
+    const f = join(root, "neurodanza.config.json");
+    writeFileSync(f, JSON.stringify({ ...JSON.parse(readFileSync(f, "utf8")), zoom: { pregunta: false } }));
+  }
   const env = { ...process.env };
   for (const k of Object.keys(env)) if (/^CLAUDE(CODE|_CODE)_(?!OAUTH|USE)/.test(k) || k === "CLAUDECODE") delete env[k];
   const t0 = Date.now();
