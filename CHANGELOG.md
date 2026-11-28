@@ -2,7 +2,7 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones con [SemVer](https://semver.org/lang/es/).
 
-## Sin publicar
+## 1.10.0 · 2026-11-28
 
 ### Agregado
 - **Zoom por niveles** (`zoom.mjs`, prototipo): el proyecto en cuadrantes que se subdividen cuando son grandes, hasta el código real de una función. Cada llamada se comprueba contra el disco (por contenido en lo que muestra) y marca con ⚑ las líneas de permisos o empresa. No está conectado al skill ni a los hooks. `evals/zoom.mjs`: sin zoom y con zoom, 6 de 6 arreglos; 36 y 38 herramientas antes de editar; 0,809 y 0,713 USD, y +16 % de tokens. No bajó la exploración. Ver docs/31.
