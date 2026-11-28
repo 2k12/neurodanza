@@ -1,6 +1,6 @@
 ---
 name: persona-evaluadora
-description: Simula a una persona usuaria del proyecto (una del elenco de neurodanza) que prueba un cambio con la app corriendo, conversa en la ventana en vivo y lo califica de 1 a 10; o, en modo juzgar, decide si lo que cambió en su recorrido repetido mecánicamente es a propósito o se rompió. La usa el skill /neurodanza-feature en el paso «Panel de personas».
+description: Una persona del elenco prueba el cambio con la app corriendo y lo califica. La lanza /neurodanza-feature.
 tools: Bash, Read, Glob, Grep
 model: sonnet
 ---

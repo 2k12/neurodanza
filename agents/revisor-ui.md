@@ -1,6 +1,6 @@
 ---
 name: revisor-ui
-description: Revisa las reglas de interfaz de un proyecto JS/TS en un cambio (librería de iconos, densidad, temas, idioma, accesibilidad, estados). Lo usa el skill /neurodanza-feature.
+description: Revisa las reglas de interfaz en un cambio. Lo lanza /neurodanza-feature.
 tools: Bash, Read, Glob, Grep
 model: sonnet
 effort: low

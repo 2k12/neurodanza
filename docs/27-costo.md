@@ -51,6 +51,25 @@ Se quedó:
 - **`revisor-ui` y `revisor-docs` con esfuerzo bajo:** los cuatro revisores juntos costaron 0,104 → 0,058 USD (−44 %) y detectaron 14 de 14 en ambos casos, con 0 falsos. Los casos son fáciles; permisos y coherencia siguen igual.
 - **`revisor-docs` solo si el proyecto configura documentación.** Sin medir en el ciclo.
 
+## Contexto fijo por vuelta
+
+En cada vuelta el modelo vuelve a recibir todo su contexto: las instrucciones de Claude Code, las herramientas y lo que agrega el plugin. En una corrida típica entran unos 200.000 tokens y salen unos 2.000. Por eso lo que el plugin agrega al contexto se paga en **cada vuelta de cada sesión**.
+
+`node evals/contexto.mjs` mide el primer turno de una tarea mínima, con plugin y sin él. Sonnet, Claude Code 2.1.332, 2 repeticiones (dieron lo mismo):
+
+| | Tokens del primer turno | Lo que agrega el plugin |
+|---|---|---|
+| Sin plugin | 23.997 | — |
+| Con plugin, 1.9.0 | 26.162 | 2.165 (+9 %) |
+| Con plugin, descripciones de agentes en una línea | 25.364 | 1.368 (+6 %) |
+
+- **Qué se cambió:** las descripciones de los 11 agentes pasaron de 2.731 a 1.021 caracteres.
+  - Al agente principal le llegan en cada vuelta, pero los agentes de neurodanza los lanza el skill por su nombre (`ciclo.mjs revisores`), no por la descripción.
+  - El detalle sigue en el cuerpo de cada agente, que se carga solo al lanzarlo.
+  - Comprobado: el ciclo de permisos sigue lanzando `revisor-permisos` y pasa la prueba oculta (0,212 USD, 1 corrida).
+- **Qué no se cambió:** las descripciones de los skills, unos 1.550 caracteres. De ellas depende que Claude active `/neurodanza-feature` o `/neurodanza-incidencias` sin que se lo pidan.
+- **Cuánto es:** unos 800 tokens menos por vuelta, alrededor del 3 % de la entrada. En una sesión de 50 vueltas son unos 40.000 tokens, casi todos de caché, que cuesta una décima parte.
+
 ## Ver qué gasta tu proyecto
 
 ```

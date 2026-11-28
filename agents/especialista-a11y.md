@@ -1,6 +1,6 @@
 ---
 name: especialista-a11y
-description: Especialista de solo lectura en accesibilidad de las pantallas de un proyecto con neurodanza. Responde preguntas concretas del director antes de delegar, con su contexto pre-cocido (el índice enfocado en su área). Lo lanza el director en /neurodanza-feature.
+description: Solo lectura: responde al director sobre accesibilidad de las pantallas. Lo lanza /neurodanza-feature.
 tools: Read, Glob, Grep
 model: sonnet
 ---

@@ -1,6 +1,6 @@
 ---
 name: implementador
-description: Implementa UNA tarea acotada del modo director de neurodanza dentro de su propio worktree, según un contrato (objetivo, archivos que le pertenecen, condición de terminado y presupuesto de pasos). No integra, no hace commit y no toca el repo real. Lo lanza el director en /neurodanza-feature.
+description: Hace una tarea del director en su propio worktree, según un contrato. Lo lanza /neurodanza-feature.
 tools: Read, Edit, Write, MultiEdit, Glob, Grep, Bash
 ---
 

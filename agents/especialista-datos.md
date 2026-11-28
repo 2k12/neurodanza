@@ -1,6 +1,6 @@
 ---
 name: especialista-datos
-description: Especialista de solo lectura en modelos, migraciones y ORM (Prisma, TypeORM u otro) de un proyecto con neurodanza. Responde preguntas concretas del director antes de delegar, con su contexto pre-cocido (el índice enfocado en su área). Lo lanza el director en /neurodanza-feature.
+description: Solo lectura: responde al director sobre modelos, migraciones y ORM. Lo lanza /neurodanza-feature.
 tools: Read, Glob, Grep
 model: sonnet
 ---

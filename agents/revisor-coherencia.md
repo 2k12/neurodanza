@@ -1,6 +1,6 @@
 ---
 name: revisor-coherencia
-description: Revisa que el backend y el frontend de un proyecto JS/TS digan lo mismo en un cambio (límites, validaciones, errores, estados, contrato, multiempresa). Lo usa el skill /neurodanza-feature.
+description: Revisa que backend y frontend digan lo mismo en un cambio. Lo lanza /neurodanza-feature.
 tools: Bash, Read, Glob, Grep
 model: sonnet
 ---

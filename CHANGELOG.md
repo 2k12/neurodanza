@@ -2,6 +2,16 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones con [SemVer](https://semver.org/lang/es/).
 
+## Sin publicar
+
+### Agregado
+- **Zoom por niveles** (`zoom.mjs`, prototipo): el proyecto en cuadrantes que se subdividen cuando son grandes, hasta el código real de una función. Cada llamada se comprueba contra el disco (por contenido en lo que muestra) y marca con ⚑ las líneas de permisos o empresa. No está conectado al skill ni a los hooks. `evals/zoom.mjs`: sin zoom y con zoom, 6 de 6 arreglos; 36 y 38 herramientas antes de editar; 0,809 y 0,713 USD, y +16 % de tokens. No bajó la exploración. Ver docs/31.
+- **Pregunta en una llamada** (`zoom.mjs --que`): las funciones más probables, con su rango para leer solo eso (`Read` con `offset` y `limit` basta para editar), a qué llaman y quién las llama. En archivos de unas 330 líneas, 12 de 12 arreglos y −38 % de USD en las tareas con las que se ajustó, −55 % en 3 tareas nuevas. Sin conectar todavía al skill.
+- `evals/contexto.mjs`: cuántos tokens agrega el plugin en cada vuelta (con y sin él, primer turno de una tarea mínima).
+
+### Cambiado
+- **Descripciones de los agentes en una línea:** el plugin agregaba 2.165 tokens a cada vuelta del agente principal; ahora agrega 1.368 (−37 %). Los agentes los lanza el skill por nombre, y el detalle sigue en su cuerpo. Ver docs/27.
+
 ## 1.9.0 · 2026-11-27
 
 ### Agregado

@@ -1,6 +1,6 @@
 ---
 name: revisor-docs
-description: Revisa que un cambio deje la documentación al día según la definición de terminado del proyecto (guías, fichas, diagramas, bitácora, versión). Lo usa el skill /neurodanza-feature.
+description: Revisa que un cambio deje la documentación al día. Lo lanza /neurodanza-feature.
 tools: Bash, Read, Glob, Grep
 model: sonnet
 effort: low
