@@ -423,6 +423,7 @@ Zoom por niveles (`lib/zoom.mjs`). Ver [31-zoom.md](31-zoom.md).
 |---|---|---|
 | `maxPorCuadrante` | `12` | Una carpeta con más archivos de código que esto se subdivide en cuadrantes (sus subcarpetas); con menos, muestra sus archivos. |
 | `pregunta` | `true` | Al iniciar la sesión, una línea le dice al agente que se ubique con `zoom.mjs --que` y lea solo los rangos. Medido: −41 % de USD con 6 de 6 arreglos. `false` = sin la línea. |
+| `implementador` | `false` | El contrato del implementador trae la pregunta con `--tarea`, que responde con las rutas de su worktree. Apagado: medido −10 % de USD con 5 de 5, pero mixto entre tareas (docs/31). |
 
 ## `hotel`
 

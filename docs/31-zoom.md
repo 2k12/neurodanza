@@ -115,7 +115,7 @@ Bajar por niveles cuesta una vuelta por nivel, y cada vuelta vuelve a enviar tod
 Desde ahora el plugin lo conecta así:
 - **Al iniciar la sesión**, una línea dice cómo preguntar y leer solo rangos, con la ruta real del plugin. Llega también en los cambios chicos que no pasan por el skill. `zoom.pregunta: false` la quita.
 - **En `/neurodanza-feature`**, el paso para ubicarse es una sola pregunta. El índice queda de respaldo.
-- **Al implementador no se le conecta todavía.** Trabaja en su worktree y el zoom responde con las rutas del repo real, así que podría leer el archivo equivocado.
+- **Al implementador, solo si se prende** (`zoom.implementador`, apagado). Ver [El implementador](#el-implementador).
 
 `node evals/zoom.mjs --escala 15 --tareas iva,empresa,redondeo,vencimiento,espacios,limite --modos plugin0,plugin`: el plugin instalado (`--plugin-dir`), **sin decirle al agente que use el zoom**. Una vez con la línea apagada y otra con la línea prendida. 1 corrida por tarea.
 
@@ -130,6 +130,28 @@ Desde ahora el plugin lo conecta así:
 | Segundos | 150 | 118 |
 
 La línea agrega unos 100 tokens a cada vuelta, y aun así el total baja. En `empresa` casi no hubo diferencia (0,179 y 0,171 USD); en las otras 5, el costo bajó entre un 40 y un 60 %.
+
+### El implementador
+
+El implementador trabaja en su worktree, fuera del proyecto. Para él:
+- **`zoom.mjs --que "…" --tarea <id> --proyecto <raíz>`** responde solo con los repos de esa tarea y con las rutas y el contenido de **su worktree**, nunca del repo real.
+- **La caché es por carpeta,** así el repo real y el worktree no se mezclan.
+- **Con `zoom.implementador: true`,** el contrato de `director.mjs preparar` trae la sección «Para ubicarte» con la pregunta armada para esa tarea.
+
+Lo comprueba una prueba con un worktree de verdad, en el que la función se movió de línea: el rango que da el zoom es el del worktree y no aparece ninguna ruta del repo real.
+
+**Por qué viene apagado:** `node evals/zoom.mjs --escala 15 --tareas iva,empresa,vencimiento,espacios,limite --modos impl0,impl`. El implementador corre como lo lanza el director: con el contrato, que ya trae el índice enfocado en sus archivos, las instrucciones de `agents/implementador.md` y su worktree. 1 corrida por tarea.
+
+| 5 tareas | Contrato sin zoom | Contrato con zoom |
+|---|---|---|
+| Arreglos que pasan la prueba | 5 de 5 | 5 de 5 |
+| Usó el zoom | — | 5 de 5 |
+| USD | 0,962 | 0,868 (−10 %) |
+| Vueltas | 59 | 67 |
+| Tokens de entrada | 1.693.386 | 1.697.398 |
+| Lecturas de archivos enteros | 9 | 8 |
+
+Bajó el costo en 3 tareas y lo subió en 2 (`vencimiento` y `limite`). Con 1 corrida, esa diferencia no se distingue del ruido. El implementador siguió leyendo archivos enteros: el contrato ya le dice qué archivos son, y sus instrucciones le piden escribir y correr pruebas, que es donde se le van las vueltas. Queda disponible para medirlo con más corridas o en un proyecto real.
 
 **Límites:**
 - Es un proyecto generado, con nombres claros. En un proyecto con nombres que no dicen lo que hacen, la pregunta puede no encontrar la función, y entonces el agente vuelve a `Grep`.
@@ -147,6 +169,6 @@ En el banco de archivos grandes, una pregunta tarda de 0,2 a 0,3 s.
 
 ## Lo que falta para decidir
 
-- Que el zoom responda con las rutas del worktree, para conectarlo al implementador.
+- El implementador: medirlo con más corridas antes de prenderlo por defecto.
 - Medirlo dentro del ciclo completo.
 - Medirlo en un repo grande (miles de archivos) y en uno real tuyo, con más repeticiones.

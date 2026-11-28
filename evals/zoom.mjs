@@ -5,7 +5,7 @@
 // Las tareas describen el síntoma, no el archivo: el error vive en una utilidad común que usa el módulo nombrado.
 // Gasta tokens. Ver docs/31-zoom.md.
 //
-// Uso: node zoom.mjs [--modelo sonnet] [--tareas iva,empresa,redondeo] [--modos sin,con,pregunta,plugin,plugin0] [--escala 0] [--veces 1] [--tope 1.5] [--conservar]
+// Uso: node zoom.mjs [--modelo sonnet] [--tareas iva,empresa,redondeo] [--modos sin,con,pregunta,plugin,plugin0,impl,impl0] [--escala 0] [--veces 1] [--tope 1.5] [--conservar]
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -109,10 +109,26 @@ export function exploracion(msgs) {
   return { antesDeEditar: antes.length, lecturas: cuenta((c) => c.name === "Read"), lecturasEnteras: cuenta((c) => c.name === "Read" && !c.input?.limit), busquedas: cuenta((c) => c.name === "Grep" || c.name === "Glob"), zoom: cuenta((c) => c.name === "Bash" && /zoom\.mjs/.test(c.input?.command ?? "")), otrasTerminal: cuenta((c) => (c.name === "Bash" || c.name === "PowerShell") && !/zoom\.mjs/.test(c.input?.command ?? "")), edito: i >= 0 };
 }
 
-function correr(root, tarea, modo, { plugin, modelo, tope }) {
+/**
+ * impl / impl0: el implementador como lo lanza el director. `director.mjs preparar` crea el worktree de api, el
+ * contrato lleva el índice enfocado y, en impl, la sección del zoom con --tarea. Corre en su worktree con las
+ * instrucciones de agents/implementador.md; la prueba oculta mira el worktree.
+ */
+async function prepararImplementador(root, tarea, modo, plugin) {
+  const { loadConfig } = await import("../lib/config.mjs");
+  const { contrato, preparar, seccionIndice, seccionZoom } = await import("../lib/director.mjs");
+  const cfg = loadConfig(root);
+  const t = preparar(cfg, { tarea: "t1", repos: ["api"], archivos: { api: ["src/**", "test/**"] }, objetivo: TAREAS[tarea].pedido, terminado: "el arreglo hecho y verificado con sus pruebas" });
+  const texto = contrato({ ...t, tarea: t.id, maxPasos: 60, secciones: [modo === "impl" ? seccionZoom({ ...cfg, zoom: { ...cfg.zoom, implementador: true } }, t) : "", seccionIndice(cfg, t)], proyecto: root.replace(/\\/g, "/") });
+  const cuerpo = readFileSync(join(plugin, "agents", "implementador.md"), "utf8").replace(/^---[\s\S]*?---\s*/, "");
+  return { cwd: t.repos[0].ruta, sistema: cuerpo, mensaje: `${texto}\n\nTarea: ${TAREAS[tarea].pedido}` , dirOculta: dirname(t.repos[0].ruta) };
+}
+
+async function correr(root, tarea, modo, { plugin, modelo, tope }) {
   const sistema = join(root, "..", `${root.split(/[\\/]/).pop()}.txt`);
   const p = plugin.replace(/\\/g, "/");
-  writeFileSync(sistema, modo === "con" ? ZOOM(p) : modo === "pregunta" ? PREGUNTA(p) : "Proyecto con dos repos: api y web.");
+  const impl = modo.startsWith("impl") ? await prepararImplementador(root, tarea, modo, plugin) : null;
+  writeFileSync(sistema, impl ? impl.sistema : modo === "con" ? ZOOM(p) : modo === "pregunta" ? PREGUNTA(p) : "Proyecto con dos repos: api y web.");
   const args = ["-p", "--setting-sources", "", "--strict-mcp-config", "--permission-mode", "bypassPermissions", "--model", modelo, "--max-budget-usd", String(tope), "--no-session-persistence", "--output-format", "stream-json", "--verbose", "--append-system-prompt-file", sistema, ...(modo.startsWith("plugin") ? ["--plugin-dir", plugin] : [])];
   // plugin: el plugin tal cual (la línea del zoom llega al iniciar); plugin0: el plugin con zoom.pregunta false.
   if (modo === "plugin0") {
@@ -124,7 +140,7 @@ function correr(root, tarea, modo, { plugin, modelo, tope }) {
   const t0 = Date.now();
   return new Promise((ok) => {
     const win = process.platform === "win32";
-    const h = spawn("claude", win ? args.map((a) => `"${a}"`) : args, { cwd: root, env, shell: win, windowsHide: true, detached: !win });
+    const h = spawn("claude", win ? args.map((a) => `"${a}"`) : args, { cwd: impl?.cwd ?? root, env, shell: win, windowsHide: true, detached: !win });
     let out = "";
     let err = "";
     const reloj = setTimeout(() => matarArbol(h.pid), 15 * 60_000);
@@ -140,13 +156,14 @@ function correr(root, tarea, modo, { plugin, modelo, tope }) {
           return [];
         }
       });
-      writeFileSync(join(root, "oculta.mjs"), `import assert from "node:assert/strict";\n${TAREAS[tarea].oculta}`);
-      const p = spawnSync(process.execPath, [join(root, "oculta.mjs")], { encoding: "utf8", cwd: root });
+      const dirO = impl?.dirOculta ?? root;
+      writeFileSync(join(dirO, "oculta.mjs"), `import assert from "node:assert/strict";\n${TAREAS[tarea].oculta}`);
+      const p = spawnSync(process.execPath, [join(dirO, "oculta.mjs")], { encoding: "utf8", cwd: dirO });
       if (process.argv.includes("--conservar")) writeFileSync(join(root, "traza.jsonl"), out);
       const r = resumir(msgs);
       ok({ tarea, modo, ...exploracion(msgs), usd: r.usd, entrada: r.entrada + r.cacheLeida, salida: r.salida, turnos: r.turnos, seg: Math.round((Date.now() - t0) / 1000), pasa: p.status === 0, ...(p.status ? { fallo: p.stderr.match(/(AssertionError|Error)[^\n]*/)?.[0]?.slice(0, 160) } : {}), ...(r.usd === null ? { error: (err || out).slice(-300) } : {}) });
     });
-    h.stdin.end(`${TAREAS[tarea].pedido}\n\nNo preguntes nada. No hagas commit.`);
+    h.stdin.end(impl ? impl.mensaje : `${TAREAS[tarea].pedido}\n\nNo preguntes nada. No hagas commit.`);
   });
 }
 
