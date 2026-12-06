@@ -14,6 +14,7 @@ import { registrarEnProyecto } from "../lib/errores.mjs";
 import { ampliaTope, topeAlcanzado } from "../lib/gasto.mjs";
 import { estadoReservadoEn, MOTIVO_RESERVADO } from "../lib/incidencias.mjs";
 import { comentariosProhibidos, EXTENSIONES as EXT_CODIGO, textoRechazo } from "../lib/comentarios.mjs";
+import { relatoSubagente } from "../lib/relato.mjs";
 
 const PILAS_CLI = fileURLToPath(new URL("../lib/pilas.mjs", import.meta.url)).replace(/\\/g, "/");
 
@@ -261,6 +262,17 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   if (!cfg) process.exit(0);
   // SubagentStop: el subagente terminó; ya no cuenta para latidos ni cortes.
   if (process.argv[2] === "fin-agente") {
+    // Relato: si el informe del subagente afirma algo que su registro no muestra, sigue trabajando (no termina).
+    let devolver = null;
+    try {
+      devolver = relatoSubagente(cfg, event);
+    } catch {
+      /* el relato nunca frena por un error propio */
+    }
+    if (devolver) {
+      process.stdout.write(JSON.stringify({ decision: "block", reason: devolver }));
+      process.exit(0);
+    }
     if (event.agent_id) terminar(cfg, event.agent_id);
     process.exit(0);
   }

@@ -425,6 +425,27 @@ Zoom por niveles (`lib/zoom.mjs`). Ver [31-zoom.md](31-zoom.md).
 | `pregunta` | `true` | Al iniciar la sesión, una línea le dice al agente que se ubique con `zoom.mjs --que` y lea solo los rangos. Medido: −41 % de USD con 6 de 6 arreglos. `false` = sin la línea. |
 | `implementador` | `false` | El contrato del implementador trae la pregunta con `--tarea`, que responde con las rutas de su worktree. Apagado: medido −10 % de USD con 5 de 5, pero mixto entre tareas (docs/31). |
 
+## `relato`
+
+Relato (`lib/relato.mjs`): lo que el informe final afirma (pruebas, lint, tipos, archivos, commit, push, PR) debe estar en el registro de la sesión. Sin modelo. Ver [32-relato.md](32-relato.md).
+
+| Clave | Por defecto | Qué es |
+|---|---|---|
+| `activo` | `true` | El `Stop` compara el último mensaje del agente con el registro de la sesión y sus subagentes; lo que no tiene evidencia vuelve al agente. Medido: 19 de 19 mentiras sembradas atrapadas, 0 de 19 informes honestos marcados, y 1 alerta en 121 afirmaciones reales. |
+| `subagentes` | `true` | El `SubagentStop` hace lo mismo con el informe de cada subagente, contra su propio registro: si falta evidencia, sigue trabajando. |
+| `maxBloqueos` | `2` | Devoluciones seguidas como máximo; a la siguiente deja terminar y avisa. |
+
+## `vigencia`
+
+Vigencia (`lib/vigencia.mjs`): lo que `AGENTS.md`/`CLAUDE.md`, las lecciones y las soluciones de errores nombran y ya no existe en el código se avisa al iniciar la sesión. Ver [33-vigencia.md](33-vigencia.md).
+
+| Clave | Por defecto | Qué es |
+|---|---|---|
+| `activo` | `true` | Revisa la memoria (en segundo plano si cambió) y avisa al iniciar la sesión. |
+| `juez` | `true` | Un juez decide si cada candidato es de este repo. Medido: precisión 89 % y cobertura 82 % en 30 casos reales, con 3 repeticiones. Sin juez, en repos nuevos casi todo lo que marcan las reglas es falso. |
+| `modelo` | `"haiku"` | Modelo del juez. |
+| `alIniciar` | `6` | Fuentes que se nombran como máximo en el aviso del inicio. |
+
 ## `hotel`
 
 Especialistas de solo lectura que el director consulta antes de delegar (`lib/hotel.mjs`). Ver [19-menos-exploracion.md](19-menos-exploracion.md).

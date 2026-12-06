@@ -29,8 +29,8 @@ Todo corre en tu máquina. Sin `neurodanza.config.json` no pasa nada.
 | `PreToolUse` | Barreras, figuras, contrato del director, tiempo por subagente y lecciones. Cubre `Read`, `Grep`, `Edit`, `Write`, `MultiEdit`, `NotebookEdit`, `Bash`, `PowerShell`, `Agent` y `Task`. | Sí, o pregunta |
 | `PostToolUse` (editar) | Lint del archivo editado. | Devuelve el error al agente |
 | `PostToolUse` (leer, editar, terminal) | Guarda la pila del subagente. | No |
-| `Stop` | Lint, tipos, pruebas relacionadas y definición de terminado. Con `ciclo.portero.activo`, el portero decide si un cambio medio lleva revisor y recoge sus auditorías. Con `ciclo.revisionEnStop.activo`, corre los revisores del riesgo con el diff y bloquea con lo que encuentren. | Sí |
-| `SubagentStop` | Marca el fin de cada subagente. | No |
+| `Stop` | Lint, tipos, pruebas relacionadas y definición de terminado. El relato compara el informe final con el registro de la sesión. Con `ciclo.portero.activo`, el portero decide si un cambio medio lleva revisor y recoge sus auditorías. Con `ciclo.revisionEnStop.activo`, corre los revisores del riesgo con el diff y bloquea con lo que encuentren. | Sí |
+| `SubagentStop` | Marca el fin de cada subagente. Con `relato.subagentes`, compara su informe con su registro. | Solo si su informe no tiene evidencia |
 | `SessionEnd` | Cierra la ronda del panel que quedó abierta. | No |
 
 ## Agentes
@@ -162,6 +162,10 @@ Guías: [11](11-mapa-y-ciclo.md), [20](20-odd-en-neurodanza.md) y [23](23-regres
 | `noche.mjs resumen [--fecha F]` | El resumen de la mañana: primero las excepciones. |
 | `noche.mjs limpiar --fecha F` | Quita los worktrees de esa noche; las ramas quedan. |
 | `noche.mjs programar --hora HH:MM [--crear]` | La tarea programada del sistema (sin `--crear`, solo la muestra). |
+| `relato.mjs estado` | Informes que el relato revisó en este proyecto, los que devolvió al agente y por qué. Ver [32](32-relato.md). |
+| `relato.mjs revisar --registro <sesion.jsonl> [--mensaje "…"] [--sin-subagentes]` | Compara un informe (por defecto, el último fin de turno) con lo que muestra el registro. Sale con 1 si algo no tiene evidencia. |
+| `relato.mjs medir --carpeta <carpeta> [--json]` | Lo mismo con cada fin de turno de cada registro de la carpeta: para medir falsas alarmas. |
+| `vigencia.mjs revisar [--json] [--sin-juez]` | Lo que `AGENTS.md`/`CLAUDE.md`, las lecciones y las soluciones de errores nombran y ya no está en el código, con el veredicto del juez. Sale con 1 si hay algo. Ver [33](33-vigencia.md). |
 
 #### Ejemplos: portero, revisión en el Stop, crítico y turno de noche
 
@@ -337,6 +341,8 @@ Guía: [08](08-evals.md).
 | `evals/contexto.mjs` | Cuántos tokens agrega el plugin en cada vuelta. Ver [27](27-costo.md#contexto-fijo-por-vuelta). | Sí |
 | `evals/zoom.mjs` | Compara la exploración y el costo con y sin el zoom por niveles en 3 tareas. Ver [31](31-zoom.md). | Sí |
 | `evals/sesgo.mjs` | Compara revisores con un encargo neutro y uno sesgado. | Sí |
+| `evals/relato.mjs` | Informes sembrados que mienten y honestos: el relato debe atrapar todas las mentiras sin marcar a ningún honesto. Ver [32](32-relato.md). | No |
+| `evals/vigencia.mjs [--veces N]` | El juez de vigencia sobre 30 candidatos reales con veredicto verificado: precisión y cobertura de los avisos. Ver [33](33-vigencia.md). | Sí |
 | `bench/bench.mjs` | Banco de pruebas. Ver [bench](../bench/README.md). | No |
 | `panel/avatares.mjs` | Dibuja los avatares de respaldo. | No |
 | `panel/recortar-fotos.mjs --origen <carpeta>` | Recorta las fotos de las personas. | No |
