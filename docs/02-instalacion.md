@@ -19,6 +19,13 @@ La config se combina con los valores por defecto, así que **no hace falta tocar
 2. Abre una sesión nueva: los hooks se cargan al empezar.
 3. Revisa la versión de Claude Code (`claude --version`): la barrera que no deja pasar una acción cuando el hook falla requiere 2.1.295 o posterior.
 
+### Qué llega solo con la 1.11.0
+
+| Qué | Qué cambia para ti |
+|---|---|
+| Relato | Si el informe final dice «las pruebas pasan», «edité `x`» o «hice commit» y la sesión no muestra que se hizo, el agente sigue trabajando hasta hacerlo o corregir el informe. Lo mismo con cada subagente. Se apaga con `"relato": { "activo": false }`. Ver [32](32-relato.md). |
+| Vigencia | Al iniciar la sesión, si tu `AGENTS.md`/`CLAUDE.md`, una lección o la solución de un error nombran un archivo, un workflow o una función que ya no existe, el agente recibe el aviso para comprobarlo antes de seguir esa parte. La revisión usa Haiku en segundo plano, solo cuando cambian la memoria o el commit. Se apaga con `"vigencia": { "activo": false }`. Ver [33](33-vigencia.md). |
+
 ### Qué llega solo con la 1.9.0
 
 | Qué | Qué cambia para ti |

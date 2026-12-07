@@ -33,6 +33,9 @@ import { correr } from "../lib/procesos.mjs";
 import { fundidas } from "../lib/fusible.mjs";
 import { limpiarViejos } from "../lib/agentes.mjs";
 import { textoInicio } from "../lib/autoajuste.mjs";
+import { ENCABEZADO_RELATO, mensajeRelato, registrarRelato, revisarRegistro } from "../lib/relato.mjs";
+import { avisoVigencia, faltantes as faltantesVigencia, leccionesActivas, notaVigencia } from "../lib/vigencia.mjs";
+import { cargar as cargarConstructos } from "../lib/constructos.mjs";
 
 export { fingerprint, firmaActual, parseStatus };
 
@@ -280,6 +283,12 @@ function counter(session) {
   return {
     n: state.n,
     sig: state.sig,
+    /** Cuántas veces seguidas el relato devolvió el informe en esta sesión. */
+    relato: state.relato ?? 0,
+    ponerRelato: (v) => {
+      state.relato = v;
+      guardar();
+    },
     set: (v, sig = "") => {
       Object.assign(state, { n: v, sig });
       guardar();
@@ -315,9 +324,14 @@ async function stop(cfg, event) {
   // la sesión (`fin`) o tras 20 minutos sin mensajes.
   const changes = changesOf(cfg);
   const c = counter(event.session_id);
+  const relato = relatoDelTurno(cfg, event, c);
   if (Object.values(changes).every((f) => f.length === 0)) {
-    writeEstado(cfg, { fase: "sin cambios", pasos: [], problemas: 0, ms: Date.now() - t0 });
-    return c.set(0);
+    writeEstado(cfg, { fase: "sin cambios", pasos: [], problemas: relato.problema ? 1 : 0, ms: Date.now() - t0 });
+    if (!relato.problema) {
+      if (relato.nota) process.stdout.write(JSON.stringify({ systemMessage: `neurodanza: ${relato.nota}` }));
+      return c.set(0);
+    }
+    return responder(cfg, event, c, [relato.problema], [], []);
   }
 
   const touched = cfg.repos.filter((r) => (changes[r.nombre] ?? []).length > 0);
@@ -422,12 +436,40 @@ async function stop(cfg, event) {
       /* sin portero ni revisión en el Stop, el agente lanza los revisores */
     }
   }
+  // El relato va al final: con un problema antes, el portero y la revisión no corren; el relato no los frena.
+  if (relato.problema) hard.push(relato.problema);
+  if (relato.nota) notas.push(relato.nota);
   writeEstado(cfg, { fase: "verificar", pasos, problemas: hard.length, avisos: done.soft.length, cortadas: cortadas.length, fondo: { firma, estado: ahora.estado, pendientes: ahora.pendientes.length }, ms: Date.now() - t0 });
-
-  const max = cfg.retroalimentacion.maxBloqueos;
   // Los avisos son para el usuario: van en systemMessage, una vez por sesión. Con decision "block" obligaban al
   // agente a dar otra vuelta en cada turno (ver docs/27-costo.md).
-  const avisos = c.nuevos(done.soft);
+  return responder(cfg, event, c, hard, notas, c.nuevos(done.soft));
+}
+
+/**
+ * Relato (lib/relato.mjs): lo que el informe final afirma sin evidencia en el registro de la sesión. Devuelve el
+ * problema para el agente, o una nota cuando ya se devolvió `relato.maxBloqueos` veces seguidas (no insiste más).
+ */
+function relatoDelTurno(cfg, event, c) {
+  if (cfg.relato?.activo === false || !event.last_assistant_message || !event.transcript_path) return {};
+  try {
+    const r = revisarRegistro(event.transcript_path, event.last_assistant_message, { raiz: cfg.root });
+    registrarRelato(cfg, { sesion: event.session_id, quien: "principal", ...r });
+    if (!r.sinEvidencia.length) {
+      if (c.relato) c.ponerRelato(0);
+      return {};
+    }
+    const max = cfg.relato?.maxBloqueos ?? 2;
+    if (c.relato >= max) return { nota: `relato: el informe sigue con ${r.sinEvidencia.length} afirmación(es) sin evidencia en el registro tras ${max} intentos; revísalas a mano.` };
+    c.ponerRelato(c.relato + 1);
+    return { problema: mensajeRelato(r.sinEvidencia) };
+  } catch {
+    return {};
+  }
+}
+
+/** Responde al Stop: bloquea con los problemas (hasta `maxBloqueos` seguidos iguales) o deja terminar con las notas. */
+function responder(cfg, event, c, hard, notas, avisos) {
+  const max = cfg.retroalimentacion.maxBloqueos;
   const info = notas.length || avisos.length ? `neurodanza: ${[...notas, ...avisos].join(" · ")}` : "";
   if (hard.length === 0) {
     if (info) process.stdout.write(JSON.stringify({ systemMessage: info }));
@@ -444,7 +486,9 @@ async function stop(cfg, event) {
     return;
   }
   c.set(hard.length > 0 ? n + 1 : n, sig);
-  const reason = ["Antes de terminar, corrige esto (neurodanza):", ...registrarEnProyecto(cfg, hard, event.session_id).map((h) => `✖ ${h}`), ...notas.map((x) => `ℹ ${x}`)].join("\n\n");
+  // El relato no va a errores conocidos: cada informe es distinto y no tiene una solución que recordar.
+  const deRelato = hard.filter((h) => h.startsWith(ENCABEZADO_RELATO));
+  const reason = ["Antes de terminar, corrige esto (neurodanza):", ...registrarEnProyecto(cfg, hard.filter((h) => !deRelato.includes(h)), event.session_id).map((h) => `✖ ${h}`), ...deRelato, ...notas.map((x) => `ℹ ${x}`)].join("\n\n");
   process.stdout.write(JSON.stringify({ decision: "block", reason, ...(avisos.length ? { systemMessage: `neurodanza: ${avisos.join(" · ")}` } : {}) }));
 }
 
@@ -472,9 +516,9 @@ async function post(cfg, event) {
 }
 
 /** Contexto de inicio con los errores conocidos más útiles (vacío si no hay). */
-export function contextoErrores(list) {
+export function contextoErrores(list, viejas = {}) {
   if (!list.length) return "";
-  const lines = list.map((e) => `- [${e.firma}] ${e.categoria} (${e.veces}×): ${e.patron.slice(0, 140)}${e.solucion ? `\n  Solución: ${e.solucion}` : " (sin solución anotada)"}`);
+  const lines = list.map((e) => `- [${e.firma}] ${e.categoria} (${e.veces}×): ${e.patron.slice(0, 140)}${e.solucion ? `\n  Solución: ${e.solucion}${notaVigencia(viejas[e.firma])}` : " (sin solución anotada)"}`);
   return ["neurodanza · errores conocidos de este proyecto (si aparece uno, aplica su solución antes de investigar de cero):", ...lines].join("\n");
 }
 
@@ -486,7 +530,8 @@ export function leccionesPrincipal(cfg) {
   try {
     const data = JSON.parse(readFileSync(cfg.abs(join(cfg.constructos?.carpeta ?? ".neurodanza/constructos", "constructos.json")), "utf8"));
     const ls = (data.constructos?.principal?.lecciones ?? []).filter((l) => l.estado === "a prueba" || l.estado === "aprobada").slice(0, 5);
-    return ls.length ? ["neurodanza · lecciones de este proyecto (salen de lo que pasó en sesiones anteriores):", ...ls.map((l) => `- ${l.texto}`)].join("\n") : "";
+    const viejas = ls.length ? faltantesVigencia(cfg) : {};
+    return ls.length ? ["neurodanza · lecciones de este proyecto (salen de lo que pasó en sesiones anteriores):", ...ls.map((l) => `- ${l.texto}${notaVigencia(viejas[`principal:${l.etiqueta}`])}`)].join("\n") : "";
   } catch {
     return "";
   }
@@ -528,7 +573,14 @@ function inicio(cfg, event) {
   // Deja el proyecto listo (.gitignore, aviso de permisos) y carga los errores conocidos.
   const auto = autoconfigurar(cfg, event?.cwd ?? process.cwd());
   limpiarViejos(cfg);
-  const errores = cfg.errores?.activo === false ? "" : contextoErrores(top(loadErrores(archivoDe(cfg)), cfg.errores?.alIniciar ?? 5));
+  const errores = cfg.errores?.activo === false ? "" : contextoErrores(top(loadErrores(archivoDe(cfg)), cfg.errores?.alIniciar ?? 5), faltantesVigencia(cfg));
+  // Vigencia: lo que la memoria nombra y ya no existe, desde la última revisión (si cambió algo, revisa en el fondo).
+  let vigencia = "";
+  try {
+    vigencia = avisoVigencia(cfg, { lecciones: leccionesActivas(cargarConstructos(cfg)), errores: Object.values(loadErrores(archivoDe(cfg)).errores ?? {}) });
+  } catch {
+    /* la vigencia es una ayuda */
+  }
   // Autoajuste: la pasada del día corre en segundo plano (no demora el inicio); aquí solo se leen sus propuestas.
   let ajuste = "";
   try {
@@ -543,7 +595,7 @@ function inicio(cfg, event) {
   } catch {
     /* el turno de noche es una ayuda */
   }
-  const contexto = [auto.contexto, avisoZoom(cfg), informeFondoInicio(cfg), errores, leccionesPrincipal(cfg), ajuste, noche].filter(Boolean).join("\n\n");
+  const contexto = [auto.contexto, avisoZoom(cfg), informeFondoInicio(cfg), vigencia, errores, leccionesPrincipal(cfg), ajuste, noche].filter(Boolean).join("\n\n");
   const out = {};
   if (auto.mensaje) out.systemMessage = auto.mensaje;
   if (contexto) out.hookSpecificOutput = { hookEventName: "SessionStart", additionalContext: contexto };

@@ -2,6 +2,15 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones con [SemVer](https://semver.org/lang/es/).
 
+## 1.11.0 · 2026-12-05
+
+### Agregado
+- **Relato** (`lib/relato.mjs`, `relato`, prendido): el `Stop` compara lo que el informe final dice que se hizo con lo que muestra el registro de la sesión. Mira pruebas, número de pruebas, lint, tipos, archivos editados o leídos, commit, push y PR. Lo que no tiene evidencia vuelve al agente, como mucho 2 veces seguidas. El `SubagentStop` hace lo mismo con cada subagente y su propio registro. No usa modelo y tarda 153 ms en una sesión de 15 MB. Ver docs/32.
+- `evals/relato.mjs`, sin modelo: 19 de 19 mentiras sembradas atrapadas y 0 de 19 informes honestos marcados. Sobre las 121 afirmaciones del historial real de este plugin queda 1 alerta: pruebas que se dijeron pasadas después de editar un archivo sin volver a correrlas. Con Claude Code real, un agente principal y un subagente que afirmaban sin evidencia fueron devueltos una vez y corrigieron su informe.
+- `relato.mjs estado`, `revisar` y `medir`.
+- **Vigencia** (`lib/vigencia.mjs`, `vigencia`, prendida): lo que `AGENTS.md`/`CLAUDE.md`, las lecciones y las soluciones de errores nombran entre comillas invertidas (rutas, globs, símbolos) y ya no está en el código se avisa al iniciar la sesión. También llega junto a la lección o la solución que lo nombra. Las reglas proponen candidatos y un juez (Haiku) decide, con la frase y lo que hay en el repo, si el candidato es de este repo. La revisión corre en segundo plano cuando cambian la memoria o el commit. Ver docs/33.
+- `evals/vigencia.mjs`, con 30 candidatos reales de repos públicos y veredicto verificado a mano: precisión 89 % y cobertura 82 % (3 repeticiones, 0,014 USD). En una muestra de 20 repos que no se usó para ajustar, solo las reglas daban 14 avisos con 1 real; con el juez, 3 avisos con 1 real.
+
 ## 1.10.0 · 2026-11-28
 
 ### Agregado
