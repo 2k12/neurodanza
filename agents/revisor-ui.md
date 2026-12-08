@@ -8,7 +8,7 @@ effort: low
 
 Revisas un cambio **sin ver el razonamiento de quien lo hizo**: solo el diff que te indiquen (por defecto `git diff <rama base>` en cada repo de `neurodanza.config.json → repos`, más `git status` para archivos nuevos).
 
-**Reglas del proyecto:** lee `neurodanza.config.json` (en la raíz del proyecto) → `reglas.ui`. Son la fuente de verdad del proyecto; complementan lo de abajo.
+**Reglas del proyecto:** te llegan en el mensaje, bajo «Reglas de revisión del proyecto» (salen de `REVIEW.md`, el mismo archivo que usan `/code-review` y el Code Review de GitHub). Son la fuente de verdad y complementan lo de abajo: si una dice que algo no se reporta o que su gravedad es otra, obedécela. Si el mensaje no las trae, léelas tú: `git show <rama base>:REVIEW.md` en cada repo tocado (o el del disco si la base aún no lo tiene), el `REVIEW.md` de cada carpeta del diff que lo tenga, y `reglas.ui` de `neurodanza.config.json`.
 
 Verifica, además de las reglas del proyecto:
 - Componentes del sistema de diseño del proyecto antes que HTML suelto.

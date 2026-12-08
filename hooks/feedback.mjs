@@ -35,6 +35,7 @@ import { limpiarViejos } from "../lib/agentes.mjs";
 import { textoInicio } from "../lib/autoajuste.mjs";
 import { ENCABEZADO_RELATO, mensajeRelato, registrarRelato, revisarRegistro } from "../lib/relato.mjs";
 import { avisoVigencia, faltantes as faltantesVigencia, leccionesActivas, notaVigencia } from "../lib/vigencia.mjs";
+import { avisoReglas } from "../lib/reglas.mjs";
 import { cargar as cargarConstructos } from "../lib/constructos.mjs";
 
 export { fingerprint, firmaActual, parseStatus };
@@ -581,6 +582,13 @@ function inicio(cfg, event) {
   } catch {
     /* la vigencia es una ayuda */
   }
+  // Reglas de revisión todavía en la config: proponer pasarlas a REVIEW.md (la fuente única).
+  let reglas = "";
+  try {
+    reglas = avisoReglas(cfg);
+  } catch {
+    /* es una ayuda */
+  }
   // Autoajuste: la pasada del día corre en segundo plano (no demora el inicio); aquí solo se leen sus propuestas.
   let ajuste = "";
   try {
@@ -595,7 +603,7 @@ function inicio(cfg, event) {
   } catch {
     /* el turno de noche es una ayuda */
   }
-  const contexto = [auto.contexto, avisoZoom(cfg), informeFondoInicio(cfg), vigencia, errores, leccionesPrincipal(cfg), ajuste, noche].filter(Boolean).join("\n\n");
+  const contexto = [auto.contexto, avisoZoom(cfg), informeFondoInicio(cfg), vigencia, reglas, errores, leccionesPrincipal(cfg), ajuste, noche].filter(Boolean).join("\n\n");
   const out = {};
   if (auto.mensaje) out.systemMessage = auto.mensaje;
   if (contexto) out.hookSpecificOutput = { hookEventName: "SessionStart", additionalContext: contexto };

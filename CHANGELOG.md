@@ -2,6 +2,20 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones con [SemVer](https://semver.org/lang/es/).
 
+## 1.12.0 · 2026-12-07
+
+### Agregado
+- **`REVIEW.md` como fuente única de las reglas de revisión** (`lib/reglas.mjs`): los revisores de neurodanza leen el mismo archivo que `/code-review` y el Code Review de GitHub. Leen el de la raíz de cada repo y el de cada carpeta que tocó el cambio, siempre de la rama base, para que un cambio no relaje su propia revisión. Las inclusiones `@archivo` se expanden con los topes de Claude Code. Las reglas llegan a la revisión en el `Stop`, a la auditoría del portero y a los revisores del ciclo, a quienes el director se las pasa con `reglas.mjs`. Ver docs/34.
+- `evals/reglas.mjs`, 6 casos con una regla que solo está en `REVIEW.md` (exigir, no reportar, subir la gravedad), 3 corridas cada uno: el revisor hace lo que dice la regla en 18 de 18 con `REVIEW.md` y en 7 de 18 sin él.
+- `reglas.mjs migrar [--escribir]` pasa `reglas` de la config a `REVIEW.md`. Al iniciar la sesión, si las reglas siguen solo en la config, el agente lo propone en una línea.
+- `/neurodanza-init` crea `REVIEW.md` desde `plantillas/REVIEW.md` en vez de poner las reglas en la config.
+
+### Cambiado
+- `reglas` de `neurodanza.config.json` queda como fuente antigua: se sigue leyendo, junto con `REVIEW.md`. La plantilla de la config ya no la trae.
+- El revisor de documentación corre también si un `REVIEW.md` tiene una sección de documentación.
+- La vigencia revisa también `REVIEW.md`, el de la raíz y los de carpetas, y el zoom muestra sus reglas.
+- La documentación del juez de la vigencia dice cuánto varía entre corridas: una segunda medición dio precisión 80 % (antes 89 %) con la misma cobertura, 82 %.
+
 ## 1.11.0 · 2026-12-05
 
 ### Agregado

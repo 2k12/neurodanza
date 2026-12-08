@@ -165,7 +165,9 @@ Guías: [11](11-mapa-y-ciclo.md), [20](20-odd-en-neurodanza.md) y [23](23-regres
 | `relato.mjs estado` | Informes que el relato revisó en este proyecto, los que devolvió al agente y por qué. Ver [32](32-relato.md). |
 | `relato.mjs revisar --registro <sesion.jsonl> [--mensaje "…"] [--sin-subagentes]` | Compara un informe (por defecto, el último fin de turno) con lo que muestra el registro. Sale con 1 si algo no tiene evidencia. |
 | `relato.mjs medir --carpeta <carpeta> [--json]` | Lo mismo con cada fin de turno de cada registro de la carpeta: para medir falsas alarmas. |
-| `vigencia.mjs revisar [--json] [--sin-juez]` | Lo que `AGENTS.md`/`CLAUDE.md`, las lecciones y las soluciones de errores nombran y ya no está en el código, con el veredicto del juez. Sale con 1 si hay algo. Ver [33](33-vigencia.md). |
+| `reglas.mjs [--base main] [--archivos repo:ruta,…]` | Las reglas de revisión que recibe un revisor para ese cambio: `REVIEW.md` de la raíz de cada repo y de las carpetas tocadas, de la rama base, más `reglas` de la config. Ver [34](34-review-md.md). |
+| `reglas.mjs migrar [--escribir]` | Pasa `reglas` de la config a `REVIEW.md` en cada repo que no lo tenga (sin `--escribir`, solo muestra el texto). |
+| `vigencia.mjs revisar [--json] [--sin-juez]` | Lo que `AGENTS.md`/`CLAUDE.md`/`REVIEW.md`, las lecciones y las soluciones de errores nombran y ya no está en el código, con el veredicto del juez. Sale con 1 si hay algo. Ver [33](33-vigencia.md). |
 
 #### Ejemplos: portero, revisión en el Stop, crítico y turno de noche
 
@@ -342,6 +344,7 @@ Guía: [08](08-evals.md).
 | `evals/zoom.mjs` | Compara la exploración y el costo con y sin el zoom por niveles en 3 tareas. Ver [31](31-zoom.md). | Sí |
 | `evals/sesgo.mjs` | Compara revisores con un encargo neutro y uno sesgado. | Sí |
 | `evals/relato.mjs` | Informes sembrados que mienten y honestos: el relato debe atrapar todas las mentiras sin marcar a ningún honesto. Ver [32](32-relato.md). | No |
+| `evals/reglas.mjs [--veces N]` | Reglas que solo están en `REVIEW.md` (exigir, no reportar, subir la gravedad): el revisor del Stop sin ellas y con ellas. Ver [34](34-review-md.md). | Sí |
 | `evals/vigencia.mjs [--veces N]` | El juez de vigencia sobre 30 candidatos reales con veredicto verificado: precisión y cobertura de los avisos. Ver [33](33-vigencia.md). | Sí |
 | `bench/bench.mjs` | Banco de pruebas. Ver [bench](../bench/README.md). | No |
 | `panel/avatares.mjs` | Dibuja los avatares de respaldo. | No |
