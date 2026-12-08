@@ -5,6 +5,8 @@ El agente recibe memoria en cada sesión:
 - las lecciones aprendidas de neurodanza;
 - las soluciones anotadas de los errores conocidos.
 
+También revisa `REVIEW.md` (el de la raíz y los de carpetas), las reglas que reciben los revisores (ver [34](34-review-md.md)): una regla que nombra una ruta que ya no existe hace que la revisión exija o ignore lo que no es.
+
 Si esa memoria nombra un archivo, un workflow o una función que ya no existe, el agente sigue una regla vieja a ciegas: busca algo que no está, o lo vuelve a crear.
 
 La vigencia toma cada ruta y cada símbolo que la memoria nombra entre comillas invertidas y comprueba que siga en el repo. Lo que ya no está se avisa al iniciar la sesión, y también junto a la lección o la solución que lo nombra. No bloquea nada: es un aviso para que el agente compruebe antes de seguir esa parte.
@@ -81,6 +83,7 @@ Con `AGENTS.md` y `CLAUDE.md` de repos públicos, clonados tal como están. Se u
 - **costo:** 0,014 USD en total.
 - **Los falsos que quedan:** un archivo que el programa crea al correr y un archivo de configuración que crea el usuario.
 - **Las viejas que no avisa** quedan en «duda»: una tarea de Gradle y una ruta cuyo símbolo tampoco está.
+- **Varía entre corridas.** Con el mismo juez, una segunda medición (1.12.0) dio precisión 80 % (32 de 40) y la misma cobertura, 82 %: 8 avisos falsos en vez de 4.
 
 **Tiempo:** sin juez, de 150 ms a 2,6 s en repos de hasta 10.551 archivos. Uno tardó 6,5 s porque la búsqueda de símbolos llegó a su tope (6 s); sus símbolos quedaron en «no se sabe». Corre en segundo plano, así que no demora la sesión. **Costo del juez:** de 0,0003 a 0,0085 USD por revisión, y solo cuando cambian la memoria o el commit.
 

@@ -47,16 +47,6 @@
     "docs": null,
     "regenerar": []
   },
-  "reglas": {
-    "coherencia": [],
-    "permisos": [],
-    "ui": [
-      "Textos en el idioma del producto, sin términos técnicos."
-    ],
-    "docs": [
-      "Bitácora de la versión con: qué se agregó, cambios técnicos, decisiones, pantallas afectadas, despliegue."
-    ]
-  },
   "app": {
     "urls": [
       "http://localhost:3000"

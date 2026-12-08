@@ -27,23 +27,16 @@ Cada revisor lee el diff por su cuenta (por defecto `git diff <rama base>` en ca
 
 ## Los cuatro
 
-| Agente | Reglas del proyecto | Qué busca además |
+| Agente | Reglas del proyecto (sección de `REVIEW.md`) | Qué busca además |
 |---|---|---|
-| `revisor-coherencia` | `reglas.coherencia` | Que pantalla y servidor digan lo mismo: límites y validaciones (largos, formatos, decimales), códigos de error mostrados con un mensaje claro en el idioma del producto, estados y transiciones (la UI no ofrece lo que el servidor rechaza), contrato (DTOs, respuestas, códigos HTTP, mocks), datos aislados por cliente o empresa. |
-| `revisor-permisos` | `reglas.permisos` | Cada endpoint nuevo o cambiado exige el permiso correcto (y el módulo o plan, si aplica); la pantalla oculta o deshabilita la escritura a quien solo lee; menú y guías coinciden con los permisos reales; ningún dato de otro cliente se filtra. |
-| `revisor-ui` | `reglas.ui` | Componentes del sistema de diseño antes que HTML suelto; tema claro y oscuro con tokens; textos en el idioma del producto y errores que dicen qué hacer; accesibilidad (nombre accesible en botones de solo icono, `label`, foco visible, roles); estados de carga, vacío y error, y pruebas del comportamiento nuevo. |
-| `revisor-docs` | `reglas.docs` y `retroalimentacion` | Guía de usuario actualizada (y regenerada si se compila), fichas y diagramas al día y válidos, bitácora de la versión (qué se agregó, cambios técnicos, decisiones, pantallas afectadas, despliegue), versión subida y guías escritas para el usuario. |
+| `revisor-coherencia` | Coherencia entre backend y frontend | Que pantalla y servidor digan lo mismo: límites y validaciones (largos, formatos, decimales), códigos de error mostrados con un mensaje claro en el idioma del producto, estados y transiciones (la UI no ofrece lo que el servidor rechaza), contrato (DTOs, respuestas, códigos HTTP, mocks), datos aislados por cliente o empresa. |
+| `revisor-permisos` | Permisos | Cada endpoint nuevo o cambiado exige el permiso correcto (y el módulo o plan, si aplica); la pantalla oculta o deshabilita la escritura a quien solo lee; menú y guías coinciden con los permisos reales; ningún dato de otro cliente se filtra. |
+| `revisor-ui` | Interfaz | Componentes del sistema de diseño antes que HTML suelto; tema claro y oscuro con tokens; textos en el idioma del producto y errores que dicen qué hacer; accesibilidad (nombre accesible en botones de solo icono, `label`, foco visible, roles); estados de carga, vacío y error, y pruebas del comportamiento nuevo. |
+| `revisor-docs` | Documentación, y `retroalimentacion` | Guía de usuario actualizada (y regenerada si se compila), fichas y diagramas al día y válidos, bitácora de la versión (qué se agregó, cambios técnicos, decisiones, pantallas afectadas, despliegue), versión subida y guías escritas para el usuario. |
 
-Las `reglas` del proyecto son la fuente de verdad y complementan las de cada agente. Ejemplo:
+Las reglas del proyecto van en **`REVIEW.md`**, en la raíz de cada repo (y, si hace falta, uno por carpeta). Es la fuente única: el mismo archivo lo leen `/code-review`, el Code Review de GitHub y estos cuatro revisores. Son la fuente de verdad y complementan las de cada agente: pueden exigir algo, decir qué no se reporta o cambiar la gravedad. Ver [34](34-review-md.md).
 
-```json
-"reglas": {
-  "coherencia": ["Límites y validaciones iguales en pantalla y servidor (maxLength ↔ @MaxLength).", "Toda consulta Prisma filtrada por tenantId (multiempresa)."],
-  "permisos": ["VIEWER nunca ve acciones de escritura."],
-  "ui": ["Solo iconos de @phosphor-icons/react.", "UI densa (12–13.5 px, controles h-8)."],
-  "docs": ["Versión del frontend subida (feat → minor, fix → patch)."]
-}
-```
+Las `reglas` de `neurodanza.config.json` se siguen leyendo, como fuente antigua; `node <plugin>/lib/reglas.mjs migrar --escribir` las pasa a `REVIEW.md`.
 
 ## Respuesta
 

@@ -160,7 +160,9 @@ Ver [05-retroalimentacion.md](05-retroalimentacion.md).
 
 ## `reglas`
 
-Por defecto `{ "coherencia": [], "permisos": [], "ui": [], "docs": [] }`. Texto libre, una regla por línea, que lee cada revisor (ver [06-revisores.md](06-revisores.md)).
+**Antiguo: las reglas de revisión van en `REVIEW.md`** (ver [34](34-review-md.md)), el archivo que leen también `/code-review` y el Code Review de GitHub. Lo que pongas aquí se sigue leyendo y les llega a los revisores junto con `REVIEW.md`; `node <plugin>/lib/reglas.mjs migrar --escribir` lo pasa a `REVIEW.md` y después puedes borrar esta clave.
+
+Por defecto `{ "coherencia": [], "permisos": [], "ui": [], "docs": [] }`. Texto libre, una regla por línea (ver [06-revisores.md](06-revisores.md)).
 
 ```json
 "reglas": {
@@ -442,7 +444,7 @@ Vigencia (`lib/vigencia.mjs`): lo que `AGENTS.md`/`CLAUDE.md`, las lecciones y l
 | Clave | Por defecto | Qué es |
 |---|---|---|
 | `activo` | `true` | Revisa la memoria (en segundo plano si cambió) y avisa al iniciar la sesión. |
-| `juez` | `true` | Un juez decide si cada candidato es de este repo. Medido: precisión 89 % y cobertura 82 % en 30 casos reales, con 3 repeticiones. Sin juez, en repos nuevos casi todo lo que marcan las reglas es falso. |
+| `juez` | `true` | Un juez decide si cada candidato es de este repo. Medido en 30 casos reales, con 3 repeticiones: precisión entre 80 % y 89 % según la corrida, cobertura 82 %. Sin juez, en repos nuevos casi todo lo que marcan las reglas es falso. |
 | `modelo` | `"haiku"` | Modelo del juez. |
 | `alIniciar` | `6` | Fuentes que se nombran como máximo en el aviso del inicio. |
 

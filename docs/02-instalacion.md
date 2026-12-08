@@ -19,6 +19,13 @@ La config se combina con los valores por defecto, así que **no hace falta tocar
 2. Abre una sesión nueva: los hooks se cargan al empezar.
 3. Revisa la versión de Claude Code (`claude --version`): la barrera que no deja pasar una acción cuando el hook falla requiere 2.1.295 o posterior.
 
+### Qué llega con la 1.12.0
+
+| Qué | Qué cambia para ti |
+|---|---|
+| `REVIEW.md` como fuente única | Los revisores de neurodanza leen el `REVIEW.md` de cada repo (el mismo de `/code-review` y del Code Review de GitHub), de la rama base, más el de cada carpeta que tocó el cambio. `reglas` de la config se sigue leyendo. Ver [34](34-review-md.md). |
+| Lo que tienes que hacer | Si tu config tiene `reglas`: `node <plugin>/lib/reglas.mjs migrar --escribir`, commit de `REVIEW.md` en la rama base y borra `reglas` de la config. Al iniciar la sesión el agente te lo propone. |
+
 ### Qué llega solo con la 1.11.0
 
 | Qué | Qué cambia para ti |

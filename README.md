@@ -103,6 +103,7 @@ Detecta los repos, los comandos de lint, tipos y pruebas, cómo se levanta la ap
 31. [Zoom por niveles: el proyecto en cuadrantes, hasta el código real](docs/31-zoom.md)
 32. [Relato: lo que el agente dice que hizo, contra lo que muestra el registro](docs/32-relato.md)
 33. [Vigencia: la memoria del agente contra el código de hoy](docs/33-vigencia.md)
+34. [REVIEW.md: una sola fuente para las reglas de revisión](docs/34-review-md.md)
 
 Hay un ejemplo completo en [`ejemplos/nest-next/`](ejemplos/nest-next/): la configuración de un proyecto real NestJS + Next con tres repos (`backend`, `frontend`, `docs`).
 
