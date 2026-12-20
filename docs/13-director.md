@@ -32,7 +32,7 @@ Más agentes no siempre es mejor: cada traspaso pierde contexto y cuesta tokens.
 |---|---|
 | `activar` / `desactivar` | Prende o apaga el modo (`.neurodanza/director/modo.json`). |
 | `preparar --tarea <id> --repos a,b --archivos "a:glob,b:glob" --objetivo "…" --terminado "…"` | Por cada repo: toma una **foto** del estado actual (commit + cambios sin commit + archivos nuevos, sin tocar tu rama ni tu índice), crea un worktree desde esa foto y **enlaza los `node_modules`** del repo real, para que el implementador pueda correr lint y pruebas sin instalar nada. Responde las rutas y el **contrato** listo para el implementador. |
-| `integrar --tarea <id> [--forzar]` | Revisa que lo cambiado esté dentro del contrato. Si lo está, aplica el diff al repo real (con fusión de 3 vías si hace falta) y borra el worktree. Si hay archivos fuera del contrato o un conflicto, no aplica nada y lo dice. |
+| `integrar --tarea <id> [--forzar]` | Revisa que lo cambiado esté dentro del contrato. Si lo está, aplica el diff al repo real (con fusión de 3 vías si hace falta) y borra el worktree. Si hay archivos fuera del contrato, un conflicto u otra sesión modificando alguno ([35](35-convivencia.md)), no aplica nada y lo dice. |
 | `descartar --tarea <id>` | Borra el worktree sin integrar. |
 | `estado` / `tareas` | Modo actual y tareas abiertas. |
 

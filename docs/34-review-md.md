@@ -17,7 +17,7 @@ Desde la 1.12.0, **`REVIEW.md` es la fuente única**. Los revisores de neurodanz
 - Las líneas `@archivo.md` se reemplazan por ese archivo, con los mismos topes que Claude Code (8 archivos, 150.000 bytes) y solo dentro del repo.
 - `reglas` de `neurodanza.config.json`, si quedan, como fuente antigua.
 
-**De la rama base, no del cambio.** Cada `REVIEW.md` se lee de la rama base (`retroalimentacion.version.ramaBase`, `main` por defecto). Así un cambio no puede relajar su propia revisión: si edita `REVIEW.md` para que no se reporte algo, esa edición vale recién cuando llega a la base. Si la base todavía no tiene el archivo, se usa el del disco y el revisor lo sabe («aún no está en la rama base»).
+**De la rama base, no del cambio.** Cada `REVIEW.md` se lee de la rama base (la configurada o la detectada: ver [35](35-convivencia.md)). Así un cambio no puede relajar su propia revisión: si edita `REVIEW.md` para que no se reporte algo, esa edición vale recién cuando llega a la base. Si la base todavía no tiene el archivo, se usa el del disco y el revisor lo sabe («aún no está en la rama base»).
 
 **Dónde llegan:**
 - **Revisión en el `Stop`** y **auditoría del portero:** el hook arma el pedido con las reglas que aplican a los archivos del diff.

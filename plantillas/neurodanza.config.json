@@ -30,7 +30,6 @@
     "version": {
       "repo": "app",
       "archivo": "package.json",
-      "ramaBase": "main",
       "cambios": [
         "app:src/**"
       ]

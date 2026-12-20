@@ -21,6 +21,7 @@ import { enWorktree, leerTareas } from "../lib/director.mjs";
 import { cerrarRondaActiva } from "../panel/panel.mjs";
 import { archivoDe, load as loadErrores, registrarEnProyecto, top } from "../lib/errores.mjs";
 import { riesgoEnRama } from "../lib/riesgo.mjs";
+import { baseDe } from "../lib/base.mjs";
 import { changesInBranch, reposSinCommits } from "../lib/cambios.mjs";
 import { revisoresPara } from "../lib/ciclo.mjs";
 import { aplicar, diffEnRama, porteroPara, recogerAuditorias } from "../lib/portero.mjs";
@@ -101,7 +102,7 @@ export function approvedFor(dir, version, ok) {
 /** Riesgo del cambio en la rama (lib/riesgo.mjs), o null si no se pudo calcular. */
 function riesgoActual(cfg) {
   try {
-    return riesgoEnRama(cfg, cfg.retroalimentacion.version?.ramaBase ?? "main");
+    return riesgoEnRama(cfg);
   } catch {
     return null;
   }
@@ -119,7 +120,7 @@ export function doneProblems(cfg, changes, ctx) {
   if (v && ctx.version && ctx.baseVersion) {
     const src = changedMatching(changes, v.cambios ?? []);
     if (src.length > 0 && ctx.version === ctx.baseVersion) {
-      hard.push(`${v.repo}: hay cambios de código y la versión sigue en ${ctx.version} (igual que ${v.ramaBase ?? "main"}). Sube ${v.archivo} (feat → minor, fix → patch).`);
+      hard.push(`${v.repo}: hay cambios de código y la versión sigue en ${ctx.version} (igual que ${ctx.ramaBase ?? v.ramaBase ?? "la rama base"}). Sube ${v.archivo} (feat → minor, fix → patch).`);
     }
     if (rf.bitacora && ctx.version !== ctx.baseVersion && !ctx.bitacoraExists(rf.bitacora.archivo.replace("{minor}", minor(ctx.version)).replace("{version}", ctx.version))) {
       hard.push(`docs: falta la bitácora de la versión ${minor(ctx.version)} en ${rf.bitacora.ruta}.`);
@@ -181,12 +182,8 @@ function docsCommittedInBranch(cfg) {
   const docs = cfg.repos.find((r) => r.nombre === cfg.retroalimentacion.docs);
   if (!docs) return false;
   const dir = cfg.abs(docs.ruta);
-  const base = cfg.retroalimentacion.version?.ramaBase ?? "main";
-  for (const ref of [`origin/${base}`, base]) {
-    const r = sh(`git rev-list --count ${ref}..HEAD`, dir, 10_000);
-    if (r.ok) return Number(r.out.trim()) > 0;
-  }
-  return false;
+  const r = sh(`git rev-list --count ${baseDe(cfg, docs).ref}..HEAD`, dir, 10_000);
+  return r.ok && Number(r.out.trim()) > 0;
 }
 
 /**
@@ -311,8 +308,10 @@ function versionContext(cfg) {
   const dir = cfg.abs(repo.ruta);
   const file = join(dir, v.archivo);
   const version = existsSync(file) ? versionOf(readFileSync(file, "utf8")) : "";
-  const base = sh(`git show ${v.ramaBase ?? "main"}:${v.archivo}`, dir, 10_000);
-  return { version, baseVersion: base.ok ? versionOf(base.out) : "" };
+  // Sin una rama base no hay con qué comparar la versión: no se exige subirla.
+  const b = baseDe(cfg, repo, v.ramaBase);
+  const base = b.origen === "ninguna" ? { ok: false } : sh(`git show ${b.nombre ?? b.ref}:${v.archivo}`, dir, 10_000);
+  return { version, baseVersion: base.ok ? versionOf(base.out) : "", ramaBase: b.nombre ?? b.ref };
 }
 
 async function stop(cfg, event) {
@@ -391,7 +390,7 @@ async function stop(cfg, event) {
   if (cortadas.length) notas.push(`no alcanzó a correr dentro del tope de ${Math.round(tope / 1000)} s: ${cortadas.map((t) => `${t.repo} · ${nombrePaso(t.paso)}`).join(", ")}. Sigue en segundo plano; si falla, bloquea el próximo Stop.`);
   if (!antes.fallas.length && ahora.pendientes.length) notas.push(`en segundo plano (no bloquea): ${ahora.pendientes.map((t) => `${t.repo} · ${nombrePaso(t.paso)}`).join(", ")}. Antes de cerrar el ciclo: \`node "${FONDO}" esperar\`.`);
 
-  const { version, baseVersion } = versionContext(cfg);
+  const { version, baseVersion, ramaBase } = versionContext(cfg);
   const umbral = cfg.panel.umbral;
   const capasFundidas = fundidas(cfg);
   for (const f of capasFundidas) notas.push(`no se pudo verificar: ${f.capa} (${f.motivo}). No se reintenta en este ciclo.`);
@@ -401,6 +400,7 @@ async function stop(cfg, event) {
   const done = doneProblems(cfg, cambiosFin, {
     version,
     baseVersion,
+    ramaBase,
     bitacoraExists: (name) => existsSync(join(cfg.abs(cfg.retroalimentacion.bitacora.ruta), name)),
     panelApproved: (ver) => approvedFor(cfg.abs(cfg.panel.evaluaciones), ver, panelCuenta(umbral)),
     evalsApproved: (ver) => approvedFor(cfg.abs(cfg.evals.informes), ver, (e) => e.informe?.aprobado === true),
@@ -410,6 +410,8 @@ async function stop(cfg, event) {
     registroPruebas: leerRegistroPruebas(cfg),
   });
   hard.push(...done.hard);
+  const sinBase = touched.filter((r) => !sinCommits.includes(r.nombre) && existsSync(join(cfg.abs(r.ruta), ".git")) && baseDe(cfg, r).origen === "ninguna").map((r) => r.nombre);
+  if (sinBase.length) done.soft.push(`${sinBase.join(", ")}: no encontré una rama base (develop, main, la principal del remoto…), así que reviso solo lo que no está en commit. Si usas otra, dila en repos[].ramaBase.`);
   if (sinCommits.length) done.soft.push(`${sinCommits.join(", ")}: sin commits todavía, así que todo aparece como nuevo y no hay con qué comparar. El panel, la versión y las evals no se exigen ahí hasta el primer commit (lint, tipos y pruebas sí corren).`);
   // Portero (ciclo.portero.activo): lo que encontraron sus auditorías se corrige; si el cambio pasa todo, decide si
   // el revisor de un cambio medio hace falta. Revisión en el Stop (ciclo.revisionEnStop.activo): después corre los
@@ -423,10 +425,9 @@ async function stop(cfg, event) {
   }
   if ((conPortero || conRevision) && !hard.length && hasta - Date.now() > 15_000) {
     try {
-      const base = cfg.retroalimentacion.version?.ramaBase ?? "main";
-      const r0 = riesgoEnRama(cfg, base, { revisores: revisoresPara(cfg, changesInBranch(cfg, base)).lanzar });
-      const diff = diffEnRama(cfg, base);
-      const p = conPortero ? await porteroPara(cfg, r0, { base, diff, timeoutMs: Math.min(60_000, hasta - Date.now() - 5000) }) : null;
+      const r0 = riesgoEnRama(cfg, null, { revisores: revisoresPara(cfg, changesInBranch(cfg)).lanzar });
+      const diff = diffEnRama(cfg);
+      const p = conPortero ? await porteroPara(cfg, r0, { diff, timeoutMs: Math.min(60_000, hasta - Date.now() - 5000) }) : null;
       if (p?.decision === "omitir" && !p.guardada) notas.push(`portero: este cambio medio no lleva revisor (${String(p.motivo).replace(/\.$/, "")})${p.auditoria ? "; se audita en segundo plano" : ""}.`);
       if (conRevision) {
         const rv = await revisionEnStop(cfg, aplicar(r0, p), { diff, hasta: hasta - 2000 });

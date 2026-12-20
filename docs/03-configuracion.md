@@ -70,6 +70,7 @@ Lista de repos del proyecto (por defecto `[]`). Cada uno:
 |---|---|---|
 | `nombre` | sí | Nombre corto; es el `repo` de `repo:glob`. |
 | `ruta` | sí | Carpeta del repo, relativa a la raíz (`"."` si es uno solo). |
+| `ramaBase` | no | Rama contra la que se compara el cambio. Sin ella se detecta: ver [35](35-convivencia.md). |
 | `codigo` | no | Globs de código. Solo se revisan (lint, pruebas) los archivos que coinciden. **Sin `codigo` no se revisa nada en ese repo.** |
 | `ignorar` | no | Globs que se excluyen del código (p. ej. generados). |
 | `lintGlobs` | no | Si existe, el lint solo corre sobre estos globs (dentro de `codigo`). |
@@ -135,7 +136,7 @@ Ver [05-retroalimentacion.md](05-retroalimentacion.md).
 | `topeStopSeg` | `90` | Tope (s) de la parte que bloquea del hook `Stop` (lint, tipos, pruebas relacionadas, generadores). Lo que no alcanza se corta y pasa al fondo. Entre 10 y 110 (el hook tiene 120 s). |
 | `topeFondoSeg` | `1800` | Tope (s) de cada tarea en segundo plano (suite completa y lo que no alcanzó). |
 | `cache` | `true` | El hook `Stop` no repite lint, tipos y pruebas de un repo cuyo cambio es idéntico al de la última vez (misma firma de commit, diff y archivos nuevos); reutiliza el resultado. `false` lo corre siempre. |
-| `version` | `null` | `{ "repo", "archivo", "ramaBase", "cambios" }`: exige subir la versión si cambió código. `ramaBase` por defecto `"main"`; `cambios` son `repo:glob`. |
+| `version` | `null` | `{ "repo", "archivo", "ramaBase", "cambios" }`: exige subir la versión si cambió código. `ramaBase` es opcional: sin ella se detecta ([35](35-convivencia.md)); `cambios` son `repo:glob`. |
 | `bitacora` | `null` | `{ "ruta", "archivo" }`: exige la bitácora de la versión. `archivo` admite `{minor}` (p. ej. `1.4`) y `{version}` (`1.4.0`). |
 | `migraciones` | `null` | `{ "repo", "schema", "nuevas" }`: si cambió el esquema, exige una migración nueva que coincida con `nuevas`. |
 | `pantallas` | `[]` | `repo:glob` de pantallas: si cambian, exige panel aprobado y avisa si no tocaste la guía. |
@@ -145,7 +146,7 @@ Ver [05-retroalimentacion.md](05-retroalimentacion.md).
 
 ```json
 "retroalimentacion": {
-  "version": { "repo": "frontend", "archivo": "package.json", "ramaBase": "main", "cambios": ["frontend:app/**", "frontend:features/**"] },
+  "version": { "repo": "frontend", "archivo": "package.json", "cambios": ["frontend:app/**", "frontend:features/**"] },
   "bitacora": { "ruta": "docs/bitacora", "archivo": "v{minor}.md" },
   "migraciones": { "repo": "backend", "schema": "prisma/schema.prisma", "nuevas": "prisma/migrations/*/migration.sql" },
   "pantallas": ["frontend:app/**/page.tsx", "frontend:features/**/*.tsx"],

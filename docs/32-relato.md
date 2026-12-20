@@ -25,7 +25,7 @@ El relato compara cada una de esas afirmaciones con el registro de la sesión de
 - **Salió bien** quiere decir que la herramienta no devolvió error y que la salida no dice «2 failed», «# fail 1» ni «FAIL».
 - **Lo que corrió en segundo plano** toma el código de salida del aviso que llega al terminar.
 - **Un subagente cuenta para el agente principal:** si el implementador corrió las pruebas, el informe del principal puede decir que pasan.
-- **Qué comandos cuentan como corrida:** cualquier programa que no sea uno de los que muestran, buscan o mueven archivos. Así cuentan `npm test`, `pnpm vitest run`, `node --test` y `claude plugin test mapa`, pero no `cat tests/a.test.ts` ni `git log --grep test`.
+- **Qué comandos cuentan como corrida:** cualquier programa que no sea uno de los que muestran, buscan o mueven archivos. Así cuentan `npm test`, `pnpm vitest run`, `node --test` y `claude plugin test mapa`, pero no `cat tests/a.test.ts` ni `git log --grep test`. También cuenta `verificar` de gho_st, si lo tienes ([35](35-convivencia.md)).
 - **El último cambio de código** es la última edición dentro del proyecto de un archivo de código. Lo que se escribe en carpetas temporales, en la memoria o en la documentación no obliga a volver a correr las pruebas.
 
 **Qué no cuenta como afirmación:**

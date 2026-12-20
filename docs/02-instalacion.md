@@ -19,6 +19,13 @@ La config se combina con los valores por defecto, así que **no hace falta tocar
 2. Abre una sesión nueva: los hooks se cargan al empezar.
 3. Revisa la versión de Claude Code (`claude --version`): la barrera que no deja pasar una acción cuando el hook falla requiere 2.1.295 o posterior.
 
+### Qué llega con la 1.13.0
+
+| Qué | Qué cambia para ti |
+|---|---|
+| Rama base detectada | No hace falta `main`: cada repo se compara con su rama de integración más cercana. Si tu config tiene `ramaBase`, sigue mandando. Ver [35](35-convivencia.md). |
+| Convivencia con guardia y gho_st | Si los tienes, se respetan las reservas al integrar y `verificar` cuenta como prueba. Si no, nada cambia. |
+
 ### Qué llega con la 1.12.0
 
 | Qué | Qué cambia para ti |
