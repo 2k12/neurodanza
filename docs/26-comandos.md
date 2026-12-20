@@ -80,8 +80,8 @@ Guía: [17](17-seguridad.md).
 
 | Comando | Qué hace |
 |---|---|
-| `aplica [--base main]` | Dice si el cambio necesita fantasmas y por qué. |
-| `hipotesis [--base main]` | Genera las hipótesis del diff. |
+| `aplica [--base <rama>]` | Dice si el cambio necesita fantasmas y por qué. |
+| `hipotesis [--base <rama>]` | Genera las hipótesis del diff. |
 | `request --usuario <persona> --metodo M --ruta R [--cuerpo <json>] [--agrupar <campo o a.b>]` | Petición como una persona, solo a hosts de la app. Trae `cortada` y `resumen`. |
 | `resultado --json <json>` | Guarda el resultado de una hipótesis. |
 | `veredicto` | Lista los confirmados y los «sin evidencia». Sale con 1 si hay uno alto. |
@@ -95,7 +95,7 @@ Guías: [07](07-panel-personas.md), [18](18-panel-con-recorridos.md) y [23](23-r
 | `elegir --rutas <r1,r2>` | Elige las personas para esas rutas. |
 | `usuarios` | Crea en tu app los usuarios de prueba. |
 | `navegar --persona <id> --rutas <r1,r2> --salida <carpeta> [--recorrido <id>] [--acciones <json>]` | Recorre la app como esa persona y deja capturas. |
-| `repetir [--base main] [--version x] [--ronda <carpeta>]` | Repite sin modelo los recorridos que el cambio toca. |
+| `repetir [--base <rama>] [--version x] [--ronda <carpeta>]` | Repite sin modelo los recorridos que el cambio toca. |
 | `comparar --recorrido <id> [--ejecucion <json>]` | Muestra las regresiones contra la versión aprobada. |
 | `calificar --resultado <json>` | Calcula el promedio y si aprueba; reescribe el json. |
 | `en-vivo --ronda <carpeta> --personas a,b --titulo … --cambio …` | Abre la ventana en vivo (Windows). |
@@ -146,11 +146,11 @@ Guías: [11](11-mapa-y-ciclo.md), [20](20-odd-en-neurodanza.md) y [23](23-regres
 |---|---|
 | `ciclo.mjs preparar --archivos "repo:archivo" --lineas N [--buscar texto]` | Empieza: riesgo, qué leer, errores conocidos y dónde está lo que buscas. |
 | `ciclo.mjs cerrar [--sin-verificar]` | Verifica lo cambiado y dice qué falta. Sale con 1 si falta algo. |
-| `ciclo.mjs revisores [--base main]` | Qué revisores, personas y fantasmas lanzar, según el riesgo. |
+| `ciclo.mjs revisores [--base <rama>]` | Qué revisores, personas y fantasmas lanzar, según el riesgo. |
 | `ciclo.mjs seguir` | Amplía el tope de gasto del ciclo; se te pregunta. |
 | `ciclo.mjs presupuesto` | Máximo de pasos por tipo de subagente. |
-| `riesgo.mjs [--base main] [--archivos "repo:glob"] [--lineas N]` | Riesgo del cambio, hecho o previsto. |
-| `impacto.mjs [--base main] [--archivos "repo:ruta"]` | Pantallas y recorridos que el cambio puede tocar. |
+| `riesgo.mjs [--base <rama>] [--archivos "repo:glob"] [--lineas N]` | Riesgo del cambio, hecho o previsto. |
+| `impacto.mjs [--base <rama>] [--archivos "repo:ruta"]` | Pantallas y recorridos que el cambio puede tocar. |
 | `portero.mjs estado` | Con `ciclo.portero.activo`: decisiones del portero, auditorías y si se apagó. Ver [28](28-portero.md). |
 | `portero.mjs encender` | Vuelve a prender el portero apagado y olvida las auditorías anteriores. |
 | `portero.mjs auditar <id>` | Lo lanza el portero en segundo plano: el revisor revisa una omisión. |
@@ -165,7 +165,7 @@ Guías: [11](11-mapa-y-ciclo.md), [20](20-odd-en-neurodanza.md) y [23](23-regres
 | `relato.mjs estado` | Informes que el relato revisó en este proyecto, los que devolvió al agente y por qué. Ver [32](32-relato.md). |
 | `relato.mjs revisar --registro <sesion.jsonl> [--mensaje "…"] [--sin-subagentes]` | Compara un informe (por defecto, el último fin de turno) con lo que muestra el registro. Sale con 1 si algo no tiene evidencia. |
 | `relato.mjs medir --carpeta <carpeta> [--json]` | Lo mismo con cada fin de turno de cada registro de la carpeta: para medir falsas alarmas. |
-| `reglas.mjs [--base main] [--archivos repo:ruta,…]` | Las reglas de revisión que recibe un revisor para ese cambio: `REVIEW.md` de la raíz de cada repo y de las carpetas tocadas, de la rama base, más `reglas` de la config. Ver [34](34-review-md.md). |
+| `reglas.mjs [--base <rama>] [--archivos repo:ruta,…]` | Las reglas de revisión que recibe un revisor para ese cambio: `REVIEW.md` de la raíz de cada repo y de las carpetas tocadas, de la rama base, más `reglas` de la config. Ver [34](34-review-md.md). |
 | `reglas.mjs migrar [--escribir]` | Pasa `reglas` de la config a `REVIEW.md` en cada repo que no lo tenga (sin `--escribir`, solo muestra el texto). |
 | `vigencia.mjs revisar [--json] [--sin-juez]` | Lo que `AGENTS.md`/`CLAUDE.md`/`REVIEW.md`, las lecciones y las soluciones de errores nombran y ya no está en el código, con el veredicto del juez. Sale con 1 si hay algo. Ver [33](33-vigencia.md). |
 

@@ -9,7 +9,7 @@
 //   node panel.mjs usuarios                                     crea los usuarios de prueba de las personas
 //   node panel.mjs navegar --persona <id> --rutas <r1,r2> --salida <carpeta> [--acciones <json>] [--dispositivo tablet|celular]
 //   node panel.mjs navegar --persona <id> --recorrido <archivo o id> --salida <carpeta> [--rutas …]   primero el recorrido acordado
-//   node panel.mjs repetir [--base main] [--version x] [--ronda <carpeta>]   repite sin modelo los recorridos permanentes que el cambio toca
+//   node panel.mjs repetir [--base <rama>] [--version x] [--ronda <carpeta>]   repite sin modelo los recorridos permanentes que el cambio toca
 //   node panel.mjs calificar --resultado <json>                 promedio y aprobación (reescribe el json)
 //   node panel.mjs comparar --recorrido <id> [--ejecucion <recorrido.json>]   regresiones contra la última versión aprobada
 //   node panel.mjs en-vivo --ronda <carpeta> --personas a,b,c --titulo "…" --cambio "…"
@@ -553,7 +553,7 @@ async function entrar(ctx, page, p, web) {
 const archivoRepeticion = (cfg) => cfg.abs(join(".neurodanza", "regresion", "ultima.json"));
 
 /**
- * `panel.mjs repetir [--base main] [--archivos repo:ruta,…] [--version x] [--ronda <carpeta>] [--salida <carpeta>]`:
+ * `panel.mjs repetir [--base <rama>] [--archivos repo:ruta,…] [--version x] [--ronda <carpeta>] [--salida <carpeta>]`:
  * repite sin modelo los recorridos permanentes afectados por el cambio (lib/impacto.mjs), cada uno como su
  * persona y en su propio contexto, y los compara con su última versión aprobada. Con `--ronda`, la dueña de cada
  * recorrido se suma a la ventana en vivo y dice si quedó igual o qué cambió.

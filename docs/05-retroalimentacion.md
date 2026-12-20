@@ -64,7 +64,7 @@ neurodanza: siguen 2 problema(s) tras 3 intentos; revisa a mano.
 
 | Regla | Clave | Tipo | Cuándo salta |
 |---|---|---|---|
-| Versión | `version` | grave | Hay cambios en `version.cambios` y la versión de `version.archivo` (campo `version` del JSON) es igual a la de `ramaBase` (`git show main:package.json`). |
+| Versión | `version` | grave | Hay cambios en `version.cambios` y la versión de `version.archivo` (campo `version` del JSON) es igual a la de la rama base ([35](35-convivencia.md)). |
 | Bitácora | `bitacora` | grave | La versión subió y no existe `bitacora.ruta/bitacora.archivo` (con `{minor}` o `{version}` reemplazados). |
 | Migración | `migraciones` | grave | Cambió `migraciones.schema` en su repo y no hay ningún archivo nuevo o cambiado que coincida con `migraciones.nuevas`. |
 | Panel aprobado | `pantallas` | grave | Cambiaron pantallas y en `panel.evaluaciones` no hay un JSON de la versión actual con `aprobado: true` y `promedio` mayor que `panel.umbral`. |

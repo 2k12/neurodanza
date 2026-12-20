@@ -2,6 +2,21 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones con [SemVer](https://semver.org/lang/es/).
 
+## 1.13.0 · 2026-12-20
+
+### Agregado
+- **Rama base por repo, detectada** (`lib/base.mjs`): neurodanza ya no supone `main`. Usa la rama de integración más cercana que el repo tenga de verdad, sin exigir ningún nombre. `repos[].ramaBase` la fija si hace falta; es opcional. Sin ninguna, revisa solo lo que no está en commit y lo avisa una vez. Ver docs/35.
+- **`verificar` de gho_st como evidencia del relato:** un `verificar` aprobado después del último cambio vale como corrida de pruebas. Sin gho_st nada cambia, y no reemplaza el lint, los tipos ni las pruebas del `Stop`.
+- **Reservas de guardia al integrar** (`lib/reservas.mjs`): `director.mjs integrar` no aplica nada si otra sesión está modificando un archivo de la tarea. Sin guardia nada cambia.
+- `ciclo.mjs revisores` dice en `base` contra qué rama compara cada repo.
+
+### Corregido
+- En repos cuya principal no es `main`, sin configurarlo, los commits de la rama no contaban: el riesgo, los revisores y la versión miraban solo lo que no estaba en commit.
+- En repos con `develop` o `pre-main`, sin configurarlo, lo que otros aún no habían publicado contaba como parte del cambio.
+
+### Cambiado
+- `retroalimentacion.version.ramaBase` ya no vale `main` por defecto: sin ella se detecta. Las configuraciones que la ponen siguen igual. La plantilla ya no la trae.
+
 ## 1.12.0 · 2026-12-07
 
 ### Agregado
